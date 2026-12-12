@@ -6,6 +6,10 @@ export type Lanes = Partial<Record<Modality, string[]>>;
 
 export const K = 20;
 
+/** How many places each judge may put in front of the model. */
+export type Seats = { read: number; seen: number; photo: number };
+export const SEATS: Seats = { read: 3, seen: 2, photo: 1 };
+
 /** Merges the parallel searches into the k places that are worth a closer look. */
 export const candidates = (lanes: Lanes, k = K) => fuse(Object.values(lanes), k);
 
@@ -33,3 +37,10 @@ export function seat(judges: [ranking: string[], seats: number][]): string[] {
 /** Whether a right place is among the first k. "call-02" stands for every moment of that call. */
 export const hitAt = (ranked: string[], right: string[], k: number) =>
   ranked.slice(0, k).some((place) => right.some((r) => place === r || (r.startsWith("call-") && place.startsWith(`${r}/`))));
+
+/** `read` is the order the cross-encoder gave. Captions are words, so there it fills every seat and gets as many places. */
+export function chooseEvidence(lanes: Lanes, read: string[], seats = SEATS): string[] {
+  if (!lanes.picture) return read.slice(0, seats.read + seats.seen + seats.photo);
+  const merged = new Set(candidates(lanes)), inPlay = (ranking: string[] = []) => ranking.filter((place) => merged.has(place));
+  return seat([[read, seats.read], [inPlay(lanes.picture), seats.seen], [inPlay(lanes.photo), seats.photo]]);
+}

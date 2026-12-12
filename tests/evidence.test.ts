@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { gather, passageBox, placeOf, rankPlaces } from "../src/evidence.ts";
+import { gather, passageBox, pin, placeOf, rankPlaces } from "../src/evidence.ts";
 import type { Chunk, Word } from "../src/types.ts";
 
 const word = (text: string, left: number, top: number): Word => ({ text, box: [left, top, left + 0.1, top + 0.02] });
@@ -38,4 +38,15 @@ test("every passage, figure, photo and moment gets its own label, under the plac
 test("a page with many drawings shows the largest ones only", () => {
   const busy: Chunk = { ...picture(7), figures: [0.1, 0.3, 0.2, 0.4].map((height) => ({ box: [0, 0, 1, height], label: "" })) };
   expect(gather(["fans/7"], [busy], 3).map((piece) => piece.figure)).toEqual([1, 2, 3]);
+});
+
+test("a citation says exactly where to look: a box on a page, a whole photo, or seconds of a call", () => {
+  const pins = gather(["fans/5", "photo-01", "call-01/2"], [passage(5, 1), picture(5), photo, moment]).map(pin);
+  expect(pins).toEqual([
+    { label: "E1.1", place: "fans/5", box: [0, 0, 1, 0.1] },
+    { label: "E1.2", place: "fans/5", box: [0, 0.5, 1, 1], name: "Figure 2" },
+    { label: "E1.3", place: "fans/5", box: [0, 0, 0.5, 0.2] },
+    { label: "E2.1", place: "photo-01" },
+    { label: "E3.1", place: "call-01/2", from: 12, to: 20 },
+  ]);
 });

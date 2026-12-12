@@ -3,6 +3,9 @@ import type { Box, Chunk, Word } from "./types.ts";
 /** One thing the model may cite. `figure` says which drawing of a page; a passage, photo or call moment has none. */
 export type Piece = { label: string; place: string; chunk: Chunk; figure?: number };
 
+/** Where to look to check one piece: a box on a page, a whole photo, or some seconds of a call. `name` is the printed one. */
+export type Pin = { label: string; place: string; box?: Box; name?: string; from?: number; to?: number };
+
 const WHOLE_PAGE: Box = [0, 0, 1, 1];
 
 /** Where a technician would look to check an answer: a page, a photo or a moment of a call. */
@@ -25,6 +28,14 @@ export function gather(places: string[], chunks: Chunk[], figuresPerPage = 3): P
     ];
     return pieces.map((piece, i) => ({ label: `E${p + 1}.${i + 1}`, place, ...piece }));
   });
+}
+
+export function pin({ label, place, chunk, figure = 0 }: Piece): Pin {
+  const drawn = chunk.figures?.[figure], box = drawn?.box ?? chunk.box;
+  return {
+    label, place, ...(box && { box }), ...(drawn?.label && { name: drawn.label }),
+    ...(chunk.modality === "call" && { from: chunk.from, to: chunk.to }),
+  };
 }
 
 function largest({ figures = [] }: Chunk, count: number): number[] {

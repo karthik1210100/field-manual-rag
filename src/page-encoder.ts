@@ -13,10 +13,12 @@ import { unit } from "./encoders.ts";
 const MODEL = "Qdrant/colmodernvbert", FILE = `${DATA}models/${MODEL}/model_v2.onnx`;
 const TILE = 512, GRID = 8, POOL = 2, LONGEST = 2048;
 export const PATCH_SIZE = 128;
+/** "webgpu" builds the page index on a graphics card. Questions are short, so they need none. */
+const PROVIDER = process.env.PAGE_ENCODER ?? "cpu";
 const PATCH = "<image>", EDGE = "<fake_token_around_image>", QUESTION_PADDING = "<end_of_utterance>".repeat(10);
 
 export async function pageEncoder() {
-  const [tokenizer, session] = await Promise.all([AutoTokenizer.from_pretrained(MODEL), InferenceSession.create(FILE, { executionProviders: ["cpu"] })]);
+  const [tokenizer, session] = await Promise.all([AutoTokenizer.from_pretrained(MODEL), InferenceSession.create(FILE, { executionProviders: [PROVIDER] })]);
   const patchToken = tokenizer.encode(PATCH, { add_special_tokens: false })[0]!;
 
   async function run(prompt: string, pixels: Tensor) {
