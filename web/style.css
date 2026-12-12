@@ -11,7 +11,7 @@ html { scroll-padding-top: 1rem; }
 body { margin: 0; background: var(--bench); color: var(--ink); font: 1rem/1.5 system-ui, sans-serif; overflow-wrap: anywhere; }
 a { color: inherit; text-underline-offset: 0.15em; }
 :focus-visible { outline: 3px solid var(--pencil); outline-offset: 2px; }
-h1, h2, h3, .title, summary, .mark-label { font-family: var(--label); font-weight: 600; line-height: 1.15; margin: 0; text-wrap: balance; }
+h1, h2, h3, .title, summary { font-family: var(--label); font-weight: 600; line-height: 1.15; margin: 0; text-wrap: balance; }
 .skip { position: absolute; left: -999rem; background: var(--sheet); padding: 0.5rem 1rem; z-index: 1; }
 .skip:focus { left: 0; }
 
@@ -39,13 +39,11 @@ a[aria-current] .mark.wrong { color: #ff9a8d; }
 
 #view { padding: 1.5rem clamp(1rem, 3vw, 2.5rem) 3rem; max-width: 74rem; }
 #view:focus { outline: none; }
-#view h1 { font-size: clamp(1.7rem, 1.2rem + 1.9vw, 2.6rem); max-width: 30ch; }
+#view h1 { font-size: clamp(1.7rem, 1.2rem + 1.9vw, 2.6rem); max-width: 46ch; }
 #view > h2 { font-size: 1.4rem; margin: 2rem 0 0.6rem; }
 .tickets { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr)); gap: 1rem; margin: 1.25rem 0 0.9rem; }
 .ticket { background: var(--sheet); border: 1px solid var(--ink); padding: 0.9rem 1.1rem; }
 .ticket h3 { font-size: 1.15rem; }
-.ticket h3 span { font-weight: 600; }
-.ticket.right h3 span::before, .ticket.refused h3 span::before, .ticket.wrong h3 span::before { content: "was "; }
 .ticket.wrong { border: 7px double var(--pencil); padding: 0.5rem 0.8rem; }
 .ticket.wrong h3 { color: var(--pencil); }
 .ticket.refused { border-style: dashed; }
@@ -82,7 +80,7 @@ a[aria-current] .mark.wrong { color: #ff9a8d; }
 .results h3 { font-size: 1.3rem; margin: 1.75rem 0 0.5rem; }
 .results p { max-width: 46rem; }
 .scroll { overflow-x: auto; }
-table { border-collapse: collapse; font-size: 0.95rem; }
+table { border-collapse: collapse; font-size: 0.95rem; min-width: 44rem; overflow-wrap: normal; }
 th, td { border: 1px solid var(--rule); padding: 0.4rem 0.7rem; text-align: left; vertical-align: top; }
 td { font-variant-numeric: tabular-nums; }
 thead th { font-family: var(--label); font-weight: 600; font-size: 1.05rem; background: #eceeea; }

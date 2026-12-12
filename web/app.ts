@@ -5,7 +5,7 @@ import type { Call, Demo, Page, Photo, Place, Said } from "./demo.ts";
 const GROUPS: [Kind, string][] = [
   ["picture", "Only in a picture"], ["text", "In the text of a manual"], ["photo", "In a photo"], ["call", "In a support call"], ["nothing", "Not in the books at all"],
 ];
-const VERDICT = { right: "right", wrong: "wrong", "cannot tell": "could not tell" } as const;
+const VERDICT = { right: "was right", wrong: "was wrong", "cannot tell": "could not tell" } as const;
 const WHOLE: Box = [0, 0, 1, 1];
 
 const demo = await (await fetch("demo.json")).json() as Demo;
@@ -20,7 +20,7 @@ function el(tag: string, props: Record<string, string> = {}, ...children: Child[
   return node;
 }
 
-const mark = ({ outcome }: Said, who: string) => el("i", { class: `mark ${outcome === "cannot tell" ? "refused" : outcome}`, role: "img", "aria-label": `${who}: ${VERDICT[outcome]}.` });
+const mark = ({ outcome }: Said, who: string) => el("i", { class: `mark ${outcome === "cannot tell" ? "refused" : outcome}`, role: "img", "aria-label": `${who} ${VERDICT[outcome]}.` });
 
 nav.append(...GROUPS.flatMap(([kind, name]) => [
   el("h2", {}, name),
@@ -70,7 +70,7 @@ function showPlace(id: string, said?: Said): HTMLElement {
 
 /** Army manuals put a heavy frame around a warning. A wrong answer deserves one. */
 const ticket = (who: string, said: Said, ...more: Child[]) => el("section", { class: `ticket ${said.outcome === "cannot tell" ? "refused" : said.outcome}` },
-  el("h3", {}, who, " ", el("span", {}, VERDICT[said.outcome])), el("p", { class: "answer" }, said.answer), ...more);
+  el("h3", {}, `${who} ${VERDICT[said.outcome]}`), el("p", { class: "answer" }, said.answer), ...more);
 
 function show() {
   const q = demo.questions.find(({ id }) => `#${id}` === location.hash) ?? demo.questions[0]!;
@@ -82,7 +82,7 @@ function show() {
     el("div", { class: "tickets" },
       ticket("This project", pictures, el("p", { class: "fine" }, `${pictures.seconds.toFixed(1)} seconds`)),
       ticket("Captions only", captions, el("p", { class: "fine" }, `${captions.seconds.toFixed(1)} seconds`))),
-    el("p", { class: "expected" }, el("b", {}, "The answer we wanted: "), q.expected),
+    el("p", { class: "expected" }, el("b", {}, "The right answer: "), q.expected),
     ...(pictures.cite ? [el("h2", {}, "Where this project read it"), showPlace(pictures.cite.place, pictures)] : []),
     ...((!pictures.cite || citedWrongPlace) && q.places[0] ? [el("h2", {}, "Where the answer is"), showPlace(answerPlace(q.places[0]))] : []),
     ...(q.caption ? [el("details", { class: "caption" }, el("summary", {}, "What the caption said about this picture"), el("p", {}, q.caption))] : []),
