@@ -10,6 +10,8 @@ export const DATA = new URL("../data/", import.meta.url).pathname;
 export const CAPTIONS = new URL("../corpus/captions.jsonl", import.meta.url).pathname;
 export const TRANSCRIPTS = new URL("../corpus/transcripts.json", import.meta.url).pathname;
 
+export const PAGE_MODEL = `${DATA}models/Qdrant/colmodernvbert/model_v2.onnx`;
+
 /** The longer side of a stored page image, in pixels. It is also the size the page encoder wants. */
 export const PAGE_PIXELS = 2048;
 

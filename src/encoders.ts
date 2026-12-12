@@ -2,7 +2,7 @@
 import { AutoModelForSequenceClassification, AutoProcessor, AutoTokenizer, env, pipeline, RawImage, SiglipTextModel, SiglipVisionModel, type Tensor } from "@huggingface/transformers";
 import { DATA } from "./corpus.ts";
 
-env.localModelPath = `${DATA}models/`;
+env.localModelPath = env.cacheDir = `${DATA}models/`;
 
 const BGE = "Xenova/bge-small-en-v1.5", SIGLIP = "onnx-community/siglip2-base-patch16-384-ONNX", WHISPER = "onnx-community/whisper-small.en";
 /** The instruction the BGE authors trained short questions with. Passages get none. */
