@@ -4,6 +4,14 @@
   "type": "module",
   "license": "MIT",
   "description": "Answers a technician's question from manuals, photos and support calls, and shows the picture the answer came from.",
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsc --noEmit",
+    "evals": "bun evals/check.ts",
+    "report": "bun evals/report.ts",
+    "demo": "bun web/build.ts",
+    "ask": "bun scripts/ask.ts"
+  },
   "dependencies": {
     "@huggingface/transformers": "^4.3.2",
     "@napi-rs/canvas": "^1.2.1",
