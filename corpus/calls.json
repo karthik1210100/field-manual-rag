@@ -1,0 +1,121 @@
+{
+  "note": "Synthetic. These calls never happened. The builder wrote the words, and a local text-to-speech model (Kokoro-82M) spoke them. Line noise was added. The sites, units and people are invented.",
+  "calls": [
+    { "id": "call-01", "title": "Unit 7 trips on high pressure", "voices": ["af_heart", "am_michael"], "lines": [
+      "Support desk, this is Dana. What are you looking at?",
+      "Hi Dana, it's Luis. I'm on the roof at the library. Unit seven keeps tripping on high pressure, about ten minutes after every start.",
+      "What is the discharge pressure just before it trips?",
+      "It climbs to four hundred and ten. The coil is clean, I washed it this morning.",
+      "Is the condenser fan pulling air in through the coil, or blowing it out?",
+      "Hang on. Huh. It's blowing out through the coil. It's running backwards.",
+      "Was there any electrical work done up there?",
+      "Yes, they replaced the disconnect switch on Monday.",
+      "Then two phases got swapped. Lock it out, swap any two legs at the fan motor, and check the rotation.",
+      "Done. The fan is pulling the right way now, and discharge is holding at two hundred and sixty five.",
+      "Good. Check the compressor rotation too, and write on the panel that the disconnect was changed."
+    ] },
+    { "id": "call-02", "title": "Ice on the walk-in cooler coil", "voices": ["bf_emma", "am_adam"], "lines": [
+      "Support desk, Priya speaking.",
+      "Hello, I'm at the school kitchen. The walk-in cooler is at fifty two degrees and the evaporator is one solid block of ice.",
+      "Are the evaporator fans running?",
+      "They are, but no air is getting through the ice.",
+      "Look at the defrost timer. Does the dial turn?",
+      "No. It's stopped at three in the morning. The motor is dead.",
+      "That's the fault. Melt the ice with warm water, never with a screwdriver, and fit a new timer.",
+      "How should I set it?",
+      "Four defrosts a day, twenty minutes each, and keep them away from delivery hours.",
+      "Okay. New timer is in, four a day at twenty minutes. I'll come back tomorrow to check the coil."
+    ] },
+    { "id": "call-03", "title": "Pump two sounds like gravel", "voices": ["am_michael", "af_bella"], "lines": [
+      "Support desk, this is Marcus.",
+      "Hi, it's Ana, in the plant room at the swimming pool. Chilled water pump two sounds like it's pumping gravel.",
+      "That sounds like cavitation. What's the suction gauge reading?",
+      "Three P S I. The log sheet says it's normally eleven.",
+      "Then something is blocking the suction side. When was the strainer last cleaned?",
+      "There's no date on the tag at all.",
+      "Stop the pump, close both valves, and pull the strainer basket.",
+      "Wow. It's packed with pipe scale and a piece of rag.",
+      "That'll do it. Clean the basket, refill, bleed the air, and start it again.",
+      "It's quiet now. Suction is back to eleven. I'll check the impeller for pitting at the next shutdown."
+    ] },
+    { "id": "call-04", "title": "Air handler four squeals", "voices": ["af_heart", "am_adam"], "lines": [
+      "Support desk, Dana here.",
+      "Morning. Air handler four squeals for half a minute at every start, and it smells of hot rubber.",
+      "That's the belt slipping. Read me the number printed on it.",
+      "It says B sixty eight.",
+      "The drawing for air handler four calls for a B seventy one. Somebody fitted a short belt and ran out of adjustment.",
+      "That makes sense, the motor is right at the end of the slide.",
+      "Fit a B seventy one, line up the pulleys with a straight edge, and don't pry the belt on.",
+      "Got it. How long before I check the tension again?",
+      "Run it for a day, then set the tension again. New belts stretch."
+    ] },
+    { "id": "call-05", "title": "The contactor only hums", "voices": ["bf_emma", "am_michael"], "lines": [
+      "Support desk, this is Priya.",
+      "Hi Priya. I'm at the clinic. The condensing unit won't start. The contactor hums and chatters but never pulls in.",
+      "Measure the control voltage at the coil for me.",
+      "I get seventeen volts.",
+      "It should be twenty four. What's the supply voltage on the building side?",
+      "Two hundred and eight.",
+      "Now look at the transformer. Which tap is the primary wire on?",
+      "It's on the two hundred and forty volt tap.",
+      "There you go. Lock it out and move the wire to the two hundred and eight tap.",
+      "Done. Now I have twenty four and a half volts, and the contactor pulls in clean.",
+      "Change the contactor anyway. The contacts will be burned from all that chattering."
+    ] },
+    { "id": "call-06", "title": "Chiller with low suction pressure", "voices": ["am_michael", "am_puck"], "lines": [
+      "Support desk, Marcus speaking.",
+      "Hey Marcus. The chiller at the courthouse is down on capacity. Suction pressure is low, and the superheat is twenty eight degrees.",
+      "Is the sight glass clear?",
+      "It's clear, no bubbles. The charge looks right.",
+      "So the expansion valve is starving the evaporator. Find the sensing bulb and tell me how it's fixed to the pipe.",
+      "It's hanging loose. The strap has broken, and the insulation is on the floor.",
+      "Clean the pipe, strap the bulb back at the four o'clock position, and insulate it.",
+      "Okay, give me ten minutes. Right, the superheat is coming down. It's settled at ten degrees.",
+      "Perfect. Leave the valve adjustment alone. It was never the valve."
+    ] },
+    { "id": "call-07", "title": "Cooling tower keeps stopping", "voices": ["af_bella", "am_adam"], "lines": [
+      "Support desk, you're through to Ana.",
+      "The cooling tower fan at the arts centre has stopped three times this week. There's no overload trip showing.",
+      "Is there a small box on the fan deck with a red reset button?",
+      "Yes, there is. It has popped out.",
+      "That's the vibration switch. Don't just reset it. Something is out of balance. Look at the blades.",
+      "One blade has a thick crust of scale on it. The others are clean.",
+      "Lock it out and scrape the scale off. Then check that the blade pitch is the same on all of them.",
+      "They're all at twelve degrees now, and the crust is gone. It runs smooth.",
+      "Good. Tell the water treatment people. The bleed valve is probably stuck shut."
+    ] },
+    { "id": "call-08", "title": "Unit twelve starts and stops", "voices": ["af_heart", "bm_george"], "lines": [
+      "Support desk, this is Dana.",
+      "Hello, I'm at the print shop. Unit twelve starts and stops every three minutes. The customer says the room is freezing.",
+      "Are the pressures normal while it runs?",
+      "Completely normal. I can't find anything wrong with the unit.",
+      "Then look at the thermostat. What's near it?",
+      "There's a large copier right underneath. Warm air blows straight up at the wall.",
+      "So the thermostat feels the copier and not the room. Move it to an inside wall, about five feet up, away from any machine.",
+      "I've moved it to the column by the front desk. The unit has been running for fifteen minutes without a break.",
+      "Great. Close the old hole in the wall, so no draught blows on anything else."
+    ] },
+    { "id": "call-09", "title": "Compressor knocks at start", "voices": ["bf_emma", "am_puck"], "lines": [
+      "Support desk, Priya here.",
+      "Hi. The compressor at the cold store knocks loudly on start-up, and the oil in the sight glass foams like beer.",
+      "That's liquid refrigerant in the oil. Put your hand on the crankcase. Is it warm?",
+      "It's stone cold.",
+      "Then the crankcase heater is dead. Check its resistance.",
+      "Open circuit.",
+      "Replace the heater. And this matters: after you power it up, wait twelve hours before you start the compressor.",
+      "Twelve hours? The customer won't like that.",
+      "He'll like a new compressor even less. The heater needs that long to boil the refrigerant out of the oil."
+    ] },
+    { "id": "call-10", "title": "Rooftop damper is stuck", "voices": ["am_michael", "af_bella"], "lines": [
+      "Support desk, this is Marcus.",
+      "Hi Marcus. The theatre is hot and humid, and rooftop unit three never catches up. It's ninety five outside.",
+      "Look at the outside air damper. Where is it sitting?",
+      "It's wide open. The actuator is humming but not moving.",
+      "So you're cooling the whole street. Disconnect the linkage. Does the damper move by hand?",
+      "Yes, it moves freely.",
+      "Then it's the actuator. Fit a new one, and set the minimum position to fifteen percent.",
+      "New actuator is on, minimum is fifteen percent. Supply air has dropped from seventy one to fifty seven.",
+      "That's where it should be. Show the caretaker how to spot it next time."
+    ] }
+  ]
+}
