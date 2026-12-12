@@ -1,7 +1,6 @@
 import { createCanvas } from "@napi-rs/canvas";
 import { getDocument, type PDFPageProxy } from "pdfjs-dist/legacy/build/pdf.mjs";
-import type { TextItem } from "pdfjs-dist/types/src/display/api.js";
-import type { Box, Word } from "./types.ts";
+import type { Word } from "./types.ts";
 
 const assets = new URL("../node_modules/pdfjs-dist/", import.meta.url).pathname;
 
@@ -13,18 +12,6 @@ export async function openPdf(path: string) {
   }).promise;
 }
 
-export async function readWords(page: PDFPageProxy): Promise<Word[]> {
-  const view = page.getViewport({ scale: 1 });
-  const { items } = await page.getTextContent();
-  return (items as TextItem[]).filter((item) => item.str?.trim()).map((item) => ({ text: item.str, box: boxOf(item, view) }));
-}
-
-/** The text in reading order as the file lists it, with the line breaks the PDF marks. */
-export async function readText(page: PDFPageProxy): Promise<string> {
-  const { items } = await page.getTextContent();
-  return (items as TextItem[]).map((item) => item.str + (item.hasEOL ? "\n" : "")).join("").trim();
-}
-
 /** Draws the page so that its longer side is `longest` pixels. */
 export async function drawPage(page: PDFPageProxy, longest: number) {
   const plain = page.getViewport({ scale: 1 });
@@ -34,16 +21,28 @@ export async function drawPage(page: PDFPageProxy, longest: number) {
   return canvas;
 }
 
-/** pdf.js places text by its baseline in PDF units, with y going up and the page possibly turned. */
-function boxOf(item: TextItem, view: { width: number; height: number; transform: number[] }): Box {
-  const [a, b, , , x, y] = item.transform as [number, number, number, number, number, number];
-  const length = Math.hypot(a, b) || 1, along = [a / length, b / length] as const, up = [-along[1], along[0]] as const;
-  const corners = [[0, -0.2], [0, 0.8], [1, -0.2], [1, 0.8]].map(([far, high]) => {
-    const px = x + along[0] * far! * item.width + up[0] * high! * item.height;
-    const py = y + along[1] * far! * item.width + up[1] * high! * item.height;
-    const [ta, tb, tc, td, te, tf] = view.transform as [number, number, number, number, number, number];
-    return [(px * ta + py * tc + te) / view.width, (px * tb + py * td + tf) / view.height] as const;
-  });
-  const xs = corners.map((c) => c[0]), ys = corners.map((c) => c[1]);
-  return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+export type PageText = { text: string; words: Word[] };
+
+/**
+ * Reads the text layer with poppler's pdftotext. pdf.js, which draws the pages, runs the words of the scanned course
+ * together ("Referbacktofigure30"), and no search can find a word in that.
+ */
+export async function readPages(path: string, first: number, last: number): Promise<PageText[]> {
+  const child = Bun.spawn(["pdftotext", "-bbox-layout", "-cropbox", "-f", `${first}`, "-l", `${last}`, path, "-"], { stdout: "pipe", stderr: "ignore" });
+  const [html, code] = await Promise.all([new Response(child.stdout).text(), child.exited]);
+  if (code !== 0) throw new Error(`pdftotext could not read ${path} (exit ${code})`);
+  return parseLayout(html);
 }
+
+export function parseLayout(html: string): PageText[] {
+  return [...html.matchAll(/<page width="([\d.]+)" height="([\d.]+)">(.*?)<\/page>/gs)].map(([, width, height, body]) => {
+    const lines = [...body!.matchAll(/<line\b[^>]*>(.*?)<\/line>/gs)].map(([, line]) =>
+      [...line!.matchAll(/<word xMin="([-\d.]+)" yMin="([-\d.]+)" xMax="([-\d.]+)" yMax="([-\d.]+)">(.*?)<\/word>/gs)].map(([, left, top, right, bottom, text]): Word => ({
+        text: unescape(text!), box: [+left! / +width!, +top! / +height!, +right! / +width!, +bottom! / +height!],
+      })));
+    return { words: lines.flat(), text: lines.map((line) => line.map(({ text }) => text).join(" ")).join("\n") };
+  });
+}
+
+const NAMED: Record<string, string> = { lt: "<", gt: ">", quot: '"', apos: "'", amp: "&" };
+const unescape = (text: string) => text.replace(/&(lt|gt|quot|apos|amp);/g, (_, name: string) => NAMED[name]!);

@@ -3,16 +3,17 @@ import { existsSync } from "node:fs";
 import { type Canvas, createCanvas } from "@napi-rs/canvas";
 import { splitPage } from "../src/chunks.ts";
 import { DATA, MANUALS, PAGE_PIXELS, pageImage, type Manual } from "../src/corpus.ts";
+import { passageBox } from "../src/evidence.ts";
 import { findFigures } from "../src/figures.ts";
-import { drawPage, openPdf, readText, readWords } from "../src/pdf.ts";
+import { drawPage, openPdf, readPages } from "../src/pdf.ts";
 import type { Chunk } from "../src/types.ts";
 
 async function ingest(manual: Manual): Promise<Chunk[]> {
-  const doc = await openPdf(`${DATA}manuals/${manual.id}.pdf`), chunks: Chunk[] = [];
-  const [first, last] = manual.pages;
+  const path = `${DATA}manuals/${manual.id}.pdf`, doc = await openPdf(path), chunks: Chunk[] = [];
+  const [first, last] = manual.pages, texts = await readPages(path, first, last);
   for (let n = first; n <= last; n++) {
-    const page = await doc.getPage(n), words = await readWords(page), text = await readText(page);
-    const large = await drawPage(page, PAGE_PIXELS), small = shrink(large, 1100);
+    const { text, words } = texts[n - first]!;
+    const large = await drawPage(await doc.getPage(n), PAGE_PIXELS), small = shrink(large, 1100);
     await Bun.write(pageImage(manual.id, n), large.toBuffer("image/jpeg", 80));
     const figures = findFigures(greyPixels(small), small.width, small.height, words);
     // The collector does not see the pixels of a canvas or of a decoded scan. Without this, memory grows by 50 MB a page.
@@ -20,7 +21,7 @@ async function ingest(manual: Manual): Promise<Chunk[]> {
     await doc.cleanup();
     Bun.gc(true);
     const at = { source: manual.id, page: n };
-    chunks.push(...splitPage(text).map((passage, i): Chunk => ({ id: `${manual.id}/${n}/t${i + 1}`, modality: "text", ...at, text: passage })));
+    chunks.push(...splitPage(text).map((passage, i): Chunk => ({ id: `${manual.id}/${n}/t${i + 1}`, modality: "text", ...at, text: passage, box: passageBox(passage, words) })));
     if (figures.length) chunks.push({ id: `${manual.id}/${n}/p`, modality: "picture", ...at, text: text.replace(/\s+/g, " "), figures });
   }
   return chunks;
