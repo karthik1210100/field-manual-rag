@@ -8,6 +8,7 @@ export type Manual = Omit<(typeof manuals)[number], "pages"> & { pages: [first: 
 export const MANUALS = manuals as Manual[];
 export const DATA = new URL("../data/", import.meta.url).pathname;
 export const CAPTIONS = new URL("../corpus/captions.jsonl", import.meta.url).pathname;
+export const TRANSCRIPTS = new URL("../corpus/transcripts.json", import.meta.url).pathname;
 
 /** The longer side of a stored page image, in pixels. It is also the size the page encoder wants. */
 export const PAGE_PIXELS = 2048;
@@ -18,8 +19,8 @@ export const manualTitle = (id: string) => MANUALS.find((m) => m.id === id)?.tit
 
 /** Every passage, page picture, photo and call moment that can be found. The ingest scripts write one file per source. */
 export async function loadChunks(): Promise<Chunk[]> {
-  const files = [...new Bun.Glob("*.json").scanSync(`${DATA}chunks`)].sort();
-  const read = await Promise.all(files.map((file) => Bun.file(`${DATA}chunks/${file}`).json() as Promise<Chunk[]>));
+  const files = [...MANUALS.map(({ id }) => `${DATA}chunks/${id}.json`), TRANSCRIPTS];
+  const read = await Promise.all(files.map((file) => Bun.file(file).json() as Promise<Chunk[]>));
   // A photo has no text on purpose. Its title would answer the question for the model, and no contractor titles their photos.
   return [...read.flat(), ...photos.map(({ id }): Chunk => ({ id, modality: "photo", source: id, text: "" }))];
 }

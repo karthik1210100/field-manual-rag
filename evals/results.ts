@@ -10,8 +10,8 @@ export type Judged = { question: Question; row: Answered; outcome: Outcome };
 
 export const readRows = async <T>(path: string) => Bun.JSONL.parse(await Bun.file(new URL(path, import.meta.url)).text()) as T[];
 
-export async function judged(split: Split, version: Version, model = "haiku"): Promise<Judged[]> {
-  const rows = new Map((await readRows<Answered>(`results/${split}-${version}-${model}.jsonl`)).map((row) => [row.id, row]));
+export async function judged(split: Split, version: Version, run = 1): Promise<Judged[]> {
+  const rows = new Map((await readRows<Answered>(`results/${split}-${version}-${run}.jsonl`)).map((row) => [row.id, row]));
   return QUESTIONS.filter((q) => q.split === split).map((question) => {
     const row = rows.get(question.id);
     if (!row) throw new Error(`${version} has no saved answer for ${question.id}`);

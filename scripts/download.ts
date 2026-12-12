@@ -26,17 +26,18 @@ for (const manual of MANUALS) {
 }
 
 const missing: string[] = [];
-for (const photo of photos) {
-  const path = `${DATA}photos/${photo.id}.jpg`;
-  if (existsSync(path)) continue;
-  const bytes = await fetchBytes(photo.url).catch((error: Error) => { missing.push(`${photo.id}: ${error.message}`); });
-  if (!bytes) continue;
-  const image = await loadImage(bytes);
-  const scale = Math.min(1, PHOTO_PIXELS / Math.max(image.width, image.height));
+async function savePhoto({ id, url }: (typeof photos)[number]) {
+  const path = `${DATA}photos/${id}.jpg`;
+  if (existsSync(path)) return;
+  const image = await loadImage(await fetchBytes(url)), scale = Math.min(1, PHOTO_PIXELS / Math.max(image.width, image.height));
   const canvas = createCanvas(Math.round(image.width * scale), Math.round(image.height * scale));
   canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
   await Bun.write(path, canvas.toBuffer("image/jpeg", 85));
   await Bun.sleep(3000);
 }
+// The hosts are asked side by side, but each gets one request at a time.
+await Promise.all([...Map.groupBy(photos, ({ url }) => new URL(url).host).values()].map(async (group) => {
+  for (const photo of group) await savePhoto(photo).catch((error: Error) => missing.push(`${photo.id}: ${error.message}`));
+}));
 console.log(`${MANUALS.length} manuals and ${photos.length - missing.length} of ${photos.length} photos are in place`);
 if (missing.length) throw new Error(`Run this again later for:\n${missing.join("\n")}`);

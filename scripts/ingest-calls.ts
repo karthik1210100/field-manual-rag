@@ -2,7 +2,7 @@
 import { calls } from "../corpus/calls.json";
 import { decodeWav, resample } from "../src/audio.ts";
 import { splitCall } from "../src/chunks.ts";
-import { DATA } from "../src/corpus.ts";
+import { TRANSCRIPTS } from "../src/corpus.ts";
 import { transcriber } from "../src/encoders.ts";
 import type { Chunk } from "../src/types.ts";
 
@@ -13,4 +13,4 @@ for (const { id } of calls) {
   chunks.push(...heard.map((part, i): Chunk => ({ id: `${id}/${i + 1}`, modality: "call", source: id, ...part })));
   console.log(id, heard.length, "passages");
 }
-await Bun.write(`${DATA}chunks/calls.json`, JSON.stringify(chunks));
+await Bun.write(TRANSCRIPTS, `[\n${chunks.map((chunk) => `  ${JSON.stringify(chunk)}`).join(",\n")}\n]\n`);

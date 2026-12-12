@@ -1,0 +1,97 @@
+/* An Army manual open on a sheet-metal bench: olive cover, white pages, black rules, a red grease pencil. */
+@font-face { font-family: "Barlow Condensed"; src: url("barlow-condensed.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+
+:root {
+  color-scheme: light;
+  --bench: #d5dad9; --sheet: #fff; --ink: #171a18; --soft: #4a524d; --rule: #8d9691; --olive: #3b4331; --pencil: #c62a1c; --amber: #8a5a00;
+  --label: "Barlow Condensed", "Arial Narrow", sans-serif;
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 1rem; }
+body { margin: 0; background: var(--bench); color: var(--ink); font: 1rem/1.5 system-ui, sans-serif; overflow-wrap: anywhere; }
+a { color: inherit; text-underline-offset: 0.15em; }
+:focus-visible { outline: 3px solid var(--pencil); outline-offset: 2px; }
+h1, h2, h3, .title, summary, .mark-label { font-family: var(--label); font-weight: 600; line-height: 1.15; margin: 0; text-wrap: balance; }
+.skip { position: absolute; left: -999rem; background: var(--sheet); padding: 0.5rem 1rem; z-index: 1; }
+.skip:focus { left: 0; }
+
+.cover { background: var(--olive); color: #f3f4ee; padding: 1.25rem clamp(1rem, 3vw, 2.5rem); display: flex; flex-wrap: wrap; gap: 0.75rem 2rem; align-items: end; justify-content: space-between; }
+.cover p { margin: 0; max-width: 46rem; }
+.cover .title { font-size: 2rem; }
+
+main { display: grid; grid-template-columns: minmax(17rem, 23rem) minmax(0, 1fr); align-items: start; }
+
+.index { position: sticky; top: 0; max-height: 100vh; max-height: 100dvh; overflow-y: auto; border-right: 1px solid var(--rule); padding: 1.25rem 1rem 2rem clamp(1rem, 3vw, 2.5rem); }
+.index summary { font-size: 1.3rem; cursor: pointer; }
+.index h2 { font-size: 1.1rem; margin: 1.4rem 0 0.3rem; border-bottom: 2px solid var(--ink); }
+.index ol { list-style: none; margin: 0; padding: 0; }
+.index a { display: grid; grid-template-columns: auto 1fr; gap: 0.6rem; padding: 0.45rem 0.4rem; font-size: 0.9rem; line-height: 1.35; text-decoration: none; border-bottom: 1px solid var(--rule); }
+.index a:hover { background: #e6eae8; }
+.index a[aria-current] { background: var(--ink); color: #fff; }
+.legend { font-size: 0.85rem; color: var(--soft); margin: 0.6rem 0 0; }
+.legend span { white-space: nowrap; margin-right: 0.6rem; }
+.marks { display: flex; gap: 0.25rem; padding-top: 0.2rem; }
+.mark { display: inline-block; width: 0.8rem; height: 0.8rem; border: 2px solid currentColor; vertical-align: -0.05rem; }
+.mark.right { background: currentColor; }
+.mark.wrong { color: var(--pencil); background: linear-gradient(to top right, transparent 42%, currentColor 42% 58%, transparent 58%); }
+.mark.refused { border-style: dotted; }
+a[aria-current] .mark.wrong { color: #ff9a8d; }
+
+#view { padding: 1.5rem clamp(1rem, 3vw, 2.5rem) 3rem; max-width: 74rem; }
+#view:focus { outline: none; }
+#view h1 { font-size: clamp(1.7rem, 1.2rem + 1.9vw, 2.6rem); max-width: 30ch; }
+#view > h2 { font-size: 1.4rem; margin: 2rem 0 0.6rem; }
+.tickets { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr)); gap: 1rem; margin: 1.25rem 0 0.9rem; }
+.ticket { background: var(--sheet); border: 1px solid var(--ink); padding: 0.9rem 1.1rem; }
+.ticket h3 { font-size: 1.15rem; }
+.ticket h3 span { font-weight: 600; }
+.ticket.right h3 span::before, .ticket.refused h3 span::before, .ticket.wrong h3 span::before { content: "was "; }
+.ticket.wrong { border: 7px double var(--pencil); padding: 0.5rem 0.8rem; }
+.ticket.wrong h3 { color: var(--pencil); }
+.ticket.refused { border-style: dashed; }
+.ticket .answer { margin: 0.5rem 0; font-size: 1.1rem; }
+.fine, figcaption { font-size: 0.85rem; color: var(--soft); margin: 0; }
+.expected { margin: 0; }
+
+.sheet { margin: 0; background: var(--sheet); border: 1px solid var(--rule); padding: clamp(0.6rem, 2vw, 1.25rem); display: grid; gap: 1rem; }
+.sheet.two { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); align-items: start; }
+.sheet figcaption { grid-column: 1 / -1; }
+.page { position: relative; display: block; border: 1px solid var(--rule); }
+.page img { display: block; width: 100%; height: auto; }
+.sheet:not(.two) .page { width: min(100%, 40rem); }
+.ring { position: absolute; }
+.ring svg { width: 100%; height: 100%; overflow: visible; }
+.ring path { fill: none; stroke: var(--pencil); stroke-width: 3.5; stroke-linecap: round; stroke-opacity: 0.88; }
+.crop { position: relative; overflow: hidden; max-height: 80vh; border: 1px solid var(--rule); }
+.crop img { position: absolute; max-width: none; height: auto; }
+
+.call h3 { font-size: 1.2rem; }
+.call audio { width: min(100%, 32rem); }
+.call ol { list-style: none; margin: 0; padding: 0; max-width: 44rem; }
+.call li { display: grid; grid-template-columns: 3rem 1fr; padding: 0.35rem 0.5rem; }
+.call li b { font-family: var(--label); font-weight: 600; }
+.call li.cited { outline: 3px solid var(--pencil); outline-offset: -1px; }
+
+.caption { margin-top: 1.5rem; }
+.caption summary { font-size: 1.2rem; cursor: pointer; }
+.caption p { white-space: pre-wrap; max-width: 44rem; font-size: 0.95rem; }
+
+.results, footer { background: var(--sheet); padding: 2rem clamp(1rem, 3vw, 2.5rem); }
+.results { border-top: 6px solid var(--ink); }
+.results h2 { font-size: 1.8rem; }
+.results h3 { font-size: 1.3rem; margin: 1.75rem 0 0.5rem; }
+.results p { max-width: 46rem; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; font-size: 0.95rem; }
+th, td { border: 1px solid var(--rule); padding: 0.4rem 0.7rem; text-align: left; vertical-align: top; }
+td { font-variant-numeric: tabular-nums; }
+thead th { font-family: var(--label); font-weight: 600; font-size: 1.05rem; background: #eceeea; }
+footer { border-top: 1px solid var(--rule); font-size: 0.9rem; color: var(--soft); }
+footer p { margin: 0 0 0.5rem; max-width: 60rem; }
+
+@media (max-width: 60rem) {
+  main { grid-template-columns: minmax(0, 1fr); }
+  .index { position: static; max-height: none; border-right: 0; border-bottom: 1px solid var(--rule); padding: 1rem clamp(1rem, 3vw, 2.5rem); }
+  .sheet.two { grid-template-columns: minmax(0, 1fr); }
+  .sheet.two .page { width: min(100%, 24rem); }
+}
