@@ -39,13 +39,14 @@ export async function photoQuestionEncoder() {
 }
 
 /** Reads a question and one passage together, and says how well they fit. Slower and more exact than comparing vectors. */
-export async function crossEncoder(name = "Alibaba-NLP/gte-reranker-modernbert-base", dtype: "fp32" | "int8" = "int8") {
+export async function crossEncoder(name = "Xenova/ms-marco-MiniLM-L-6-v2", dtype: "fp32" | "int8" = "int8") {
   const [tokenizer, model] = await Promise.all([AutoTokenizer.from_pretrained(name), AutoModelForSequenceClassification.from_pretrained(name, { dtype })]);
-  return async (question: string, passages: string[]): Promise<number[]> => {
+  const score = async (question: string, passages: string[]): Promise<number[]> => {
     if (!passages.length) return [];
     const inputs = tokenizer(passages.map(() => question), { text_pair: passages, padding: true, truncation: true, max_length: 384 });
     return [...((await model(inputs)).logits.data as Float32Array)];
   };
+  return Object.assign(score, { release: () => model.dispose() });
 }
 
 export async function transcriber() {
