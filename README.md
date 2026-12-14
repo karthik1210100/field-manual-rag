@@ -246,4 +246,4 @@ The MIT licence in [`LICENSE`](LICENSE) covers the code and nothing else. These 
 - **Models.** BGE small (MIT), SigLIP 2 (Apache 2.0), ColModernVBERT (MIT), MS MARCO MiniLM (Apache 2.0), Whisper small (Apache 2.0),
   Kokoro (Apache 2.0). The demo uses the Barlow Condensed typeface (OFL 1.1).
 
-Project brief from baswe.ai. Built with AI coding tools. MIT licence.
+Project brief from baswe.ai. Built with AI coding tools. The code is under the MIT licence; the rest keeps the terms above.
