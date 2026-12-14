@@ -143,6 +143,10 @@ warning I did not act on: the page search found chart pages far less often than 
 neither helped nor hurt on the tuning questions, so it stayed in. On the test it is the main reason the picture
 version misses pages that the caption version finds.
 
+**Haiku, not Sonnet.** The brief allowed Sonnet for the picture questions if reading charts was what failed. It was
+not: on the pages both versions saw, Haiku read nearly all of them right (the "finding and reading apart" line in
+the README). Finding the page failed, and a larger reader cannot fix that.
+
 ## Alternatives turned down
 
 | Option | Why not |
@@ -159,6 +163,9 @@ version misses pages that the caption version finds.
 
 - **I wrote the questions.** I looked at the pages and chose charts I could read, so the charts in the test are
   cleaner than the average chart in these manuals. Hard scans with faint curves are under-represented.
+- **The splits share no page, but they share a style.** `evals/check.ts` fails if a page is used both for tuning and
+  for the test. The questions are still of the same kinds in both, such as reading a pump curve at a given flow, so
+  the tuning set was not blind to the style of the test.
 - **The figure finder is a heuristic.** A page whose drawing it misses never reaches the page search, and a page
   whose figures it merges shows the model one large crop instead of two. I looked at a few dozen pages, not all 765.
 - **A call is cited by a stretch, not a second.** Whisper's pieces are joined into passages of about 30 seconds, so

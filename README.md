@@ -6,6 +6,10 @@ Much of what a repair manual knows is not written in sentences. It is in pressur
 The usual trick is to have a model describe every picture once, and then search the descriptions. This project keeps
 the pictures as pictures, and measures what that is worth against the usual trick.
 
+**The result goes against this project.** On these questions the caption-only version, done with care, got more
+picture questions right. Most of the gap is in finding the page, not in reading it. Two of the five ship gates fail,
+and the results below say where.
+
 **[Try the demo](https://karthik1210100.github.io/field-manual-rag/)**: pick any of the 40 test questions and see the
 answer, the marked page, and what the caption-only version said.
 
@@ -24,8 +28,8 @@ answer, the marked page, and what the caption-only version said.
    always allowed.
 
 The library is 1,370 pages of US government manuals, 55 photos and 10 support calls.
-**The calls are synthetic.** I wrote them and a speech model spoke them, with line noise added, because no public
-recordings exist. Whisper then had to understand them.
+**The calls are synthetic.** I wrote them and a speech model spoke them, with line noise added, because I found no
+public recordings that may be reused. Whisper then had to understand them.
 
 ## Results
 
