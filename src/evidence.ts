@@ -9,7 +9,7 @@ export type Pin = { label: string; place: string; box?: Box; name?: string; from
 const WHOLE_PAGE: Box = [0, 0, 1, 1];
 
 /** Where a technician would look to check an answer: a page, a photo or a moment of a call. */
-export const placeOf = (chunk: Chunk) => (chunk.page ? `${chunk.source}/${chunk.page}` : chunk.id);
+export const placeOf = (chunk: Chunk) => (chunk.page ? `${chunk.source}/${chunk.page}` : chunk.modality === "caption" ? chunk.source : chunk.id);
 
 /** Best place first. `scores` has one number per chunk, and a place takes the best of its own. */
 export function rankPlaces(found: Chunk[], scores: number[]): string[] {

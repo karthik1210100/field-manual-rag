@@ -23,6 +23,11 @@ test("a passage and the picture of its page are one place, a photo and a moment 
   expect([passage(5, 1), picture(5), photo, moment].map(placeOf)).toEqual(["fans/5", "fans/5", "photo-01", "call-01/2"]);
 });
 
+test("every part of a photo's caption belongs to the photo, so a long caption does not take several seats", () => {
+  const part = (n: number): Chunk => ({ id: `photo-01/${n}`, modality: "caption", source: "photo-01", text: "A burned contactor." });
+  expect([part(1), part(3)].map(placeOf)).toEqual(["photo-01", "photo-01"]);
+});
+
 test("a place is as good as its best passage", () => {
   const found = [passage(1, 1), passage(2, 1), passage(1, 2)];
   expect(rankPlaces(found, [0.1, 0.5, 0.9])).toEqual(["fans/1", "fans/2"]);
