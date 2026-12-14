@@ -7,9 +7,11 @@ export type Said = { outcome: Outcome; answer: string; seconds: number; cite?: P
 
 type Image = { image: string; width: number; height: number; title: string; author: string; url: string };
 export type Page = Image & { kind: "page"; page: number };
+/** A page that may not be copied, so the demo links to it in the source PDF. */
+export type Link = { kind: "link"; title: string; author: string; url: string; page: number; status: string };
 export type Photo = Image & { kind: "photo"; licence: string; licenceUrl: string };
 export type Call = { kind: "call"; title: string; audio: string; lines: { id: string; text: string; from: number }[] };
-export type Place = Page | Photo | Call;
+export type Place = Page | Link | Photo | Call;
 
 export type Demo = {
   questions: { id: string; kind: Kind; question: string; expected: string; places: string[]; pictures: Said; captions: Said; caption?: string }[];

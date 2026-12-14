@@ -6,7 +6,7 @@ import photos from "../corpus/photos.json";
 import { answerTable, gates } from "../evals/report.ts";
 import { judged, readRows, VERSIONS } from "../evals/results.ts";
 import type { Question } from "../evals/types.ts";
-import { MANUALS, TRANSCRIPTS } from "../src/corpus.ts";
+import { MANUALS, mayCopyPage, TRANSCRIPTS } from "../src/corpus.ts";
 import type { Pin } from "../src/evidence.ts";
 import type { Chunk } from "../src/types.ts";
 import type { Demo, Place, Said } from "./demo.ts";
@@ -28,10 +28,12 @@ async function describe(place: string): Promise<Place> {
     const id = callOf(place);
     return { kind: "call", title: calls.find((call) => call.id === id)!.title, audio: `calls/${id}.wav`, lines: transcript.filter(({ source }) => source === id).map(({ id, text, from = 0 }) => ({ id, text, from })) };
   }
+  const [id, page] = place.split("/"), manual = MANUALS.find((m) => m.id === id);
+  if (manual && !mayCopyPage(place)) return { kind: "link", title: manual.title, author: manual.author, url: manual.url, page: Number(page), status: manual.status };
   const { width, height } = await loadImage(at(imageName(place))), image = { image: imageName(place), width, height };
   const photo = photos.find(({ id }) => id === place);
   if (photo) return { kind: "photo", ...image, title: photo.title, author: photo.author, licence: photo.licence, licenceUrl: photo.licenceUrl, url: photo.page };
-  const [id, page] = place.split("/"), { title, author, url } = MANUALS.find((manual) => manual.id === id)!;
+  const { title, author, url } = manual!;
   return { kind: "page", ...image, title, author, url, page: Number(page) };
 }
 
@@ -63,15 +65,17 @@ await Bun.write(`${dist}demo.json`, JSON.stringify({ questions, places } satisfi
 
 for (const place of Object.values(places)) {
   if (place.kind === "call") cpSync(at(`../corpus/${place.audio}`), `${dist}${place.audio}`);
-  else cpSync(at(place.image), `${dist}${place.image}`);
+  else if (place.kind !== "link") cpSync(at(place.image), `${dist}${place.image}`);
 }
 await Bun.build({ entrypoints: [at("app.ts")], outdir: dist, target: "browser", minify: true });
 for (const file of ["style.css", "barlow-condensed.woff2"]) cpSync(at(file), `${dist}${file}`);
 
 const cells = (row: (string | number)[], tag: string) => row.map((cell, i) => (i ? `<${tag}>${cell}</${tag}>` : `<th scope="${tag === "th" ? "col" : "row"}">${cell}</th>`)).join("");
-const table = (head: string[], rows: (string | number)[][]) => `<div class="scroll" tabindex="0"><table><thead><tr>${cells(head, "th")}</tr></thead><tbody>${rows.map((row) => `<tr>${cells(row, "td")}</tr>`).join("")}</tbody></table></div>`;
-const results = `${table(answerTable.head, answerTable.rows)}
+// A narrow screen cuts the table off, so a line above it says that it scrolls.
+const table = (name: string, head: string[], rows: (string | number)[][]) => `<p class="hint">Scroll the table sideways to see all of it.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="${name}"><table><thead><tr>${cells(head, "th")}</tr></thead><tbody>${rows.map((row) => `<tr>${cells(row, "td")}</tr>`).join("")}</tbody></table></div>`;
+const results = `${table("Answers by where the answer is", answerTable.head, answerTable.rows)}
 <h3>The pass marks, written before the test</h3>
-${table(["Gate", "Pass mark", "Result", "Verdict"], gates.map(({ gate, mark, result, pass }) => [gate, mark, result, pass ? "Pass" : "Fail"]))}`;
+${table("Ship gates", ["Gate", "Pass mark", "Result", "Verdict"], gates.map(({ gate, mark, result, pass }) => [gate, mark, result, pass ? "Pass" : "Fail"]))}`;
 await Bun.write(`${dist}index.html`, (await Bun.file(at("index.html")).text()).replace("<!-- results -->", results));
 console.log(`Built ${dist} with ${questions.length} questions and ${shown.size} places`);

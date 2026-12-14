@@ -7,7 +7,8 @@
     "url": "https://archive.org/download/micro_IA41152604_0194/micro_IA41152604_0194.pdf",
     "sha256": "a2e6bda1e69076b159c2e32ed27a9d87a07b385237a1dc4321b032f16831c9d1",
     "pages": [1, 306],
-    "whyFree": "An Army technical manual, written by the US government."
+    "status": "An Army technical manual, written by the US government.",
+    "copyPages": true
   },
   {
     "id": "usaf-course",
@@ -17,7 +18,8 @@
     "url": "https://archive.org/download/ERIC_ED226240/ERIC_ED226240.pdf",
     "sha256": "1543b9598bef6d3f0f6e9d2940ce759a747b086fb8beee53af6a89b94e9e68d8",
     "pages": [50, 583],
-    "whyFree": "Air Force course books, re-issued by the US Department of Education for free use. Its foreword says that copyrighted material was left out or used with approval, so a few charts may have started life in a trade catalogue. Pages 1 to 49 are lesson plans for instructors and are not indexed."
+    "status": "Air Force course books, re-issued through the US Department of Education's ERIC collection. Its foreword says that copyrighted material was left out or used with approval, so a few charts may have started life in a trade catalogue. A search of the text of the pages copied into this repository found no credit, permission or copyright line. Pages 1 to 49 are lesson plans for instructors and are not indexed.",
+    "copyPages": true
   },
   {
     "id": "hvac-controls",
@@ -27,27 +29,30 @@
     "url": "https://archive.org/download/DTIC_ADA396130/DTIC_ADA396130_text.pdf",
     "sha256": "e783da78824e24351ad2106178ae4e16f44dc0d5bca030a794a9d6773207ee3e",
     "pages": [1, 192],
-    "whyFree": "Written by US government engineers. Marked 'Approved for public release; distribution is unlimited'."
+    "status": "Written by US government engineers. Marked 'Approved for public release; distribution is unlimited'.",
+    "copyPages": true
   },
   {
     "id": "fans",
     "title": "Improving Fan System Performance: A Sourcebook for Industry",
-    "author": "US Department of Energy",
+    "author": "US Department of Energy and the Air Movement and Control Association International (AMCA)",
     "year": 2003,
     "url": "https://www.energy.gov/sites/prod/files/2014/05/f16/fan_sourcebook.pdf",
     "sha256": "a64f052a7caf3bf3a038a9b2da912a1335a2e46ebc7773044fdeeb0890bf8c28",
     "pages": [2, 92],
-    "whyFree": "Published by the US Department of Energy, prepared by its contractors. The cover photo belongs to a company, so page 1 is not used."
+    "status": "Developed by the US Department of Energy with AMCA International, a trade association, and prepared by Lawrence Berkeley National Laboratory and Resource Dynamics Corporation. Its glossary is used with permission from The New York Blower Company, and its cover photo is copyrighted by a company. It is read for the evaluation, but no page of it is copied into this repository: the demo links to the PDF on energy.gov.",
+    "copyPages": false
   },
   {
     "id": "pumps",
     "title": "Improving Pumping System Performance: A Sourcebook for Industry, second edition",
-    "author": "US Department of Energy",
+    "author": "US Department of Energy and the Hydraulic Institute",
     "year": 2006,
     "url": "https://www.energy.gov/sites/prod/files/2014/05/f16/pump.pdf",
     "sha256": "e8975ae00a5d74bfb9f1512f8b2cd85a56359f61d8109bbb18bfdc6d3eb52eb4",
     "pages": [1, 122],
-    "whyFree": "Published by the US Department of Energy, prepared by its contractors. It carries no copyright notice."
+    "status": "Developed by the US Department of Energy with the Hydraulic Institute, a trade association, and produced by the National Renewable Energy Laboratory. Its cover photo is credited to a company. It is read for the evaluation, but no page of it is copied into this repository: the demo links to the PDF on energy.gov.",
+    "copyPages": false
   },
   {
     "id": "mechanical-science",
@@ -57,6 +62,7 @@
     "url": "https://www.osti.gov/servlets/purl/10154825",
     "sha256": "19091d3b910eab29fe11d50ee085e945dcea1c2cc9108f86a995f6c40038c3b1",
     "pages": [1, 125],
-    "whyFree": "A US Department of Energy handbook. Marked 'Approved for public release; distribution is unlimited'."
+    "status": "A US Department of Energy handbook. Marked 'Approved for public release; distribution is unlimited'.",
+    "copyPages": true
   }
 ]

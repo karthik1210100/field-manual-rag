@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Field Manual RAG: see the page the answer came from</title>
-  <meta name="description" content="Forty questions a technician might ask, answered from manuals, photos and support calls, each with the page, picture or second it came from.">
+  <meta name="description" content="Forty questions a technician might ask, answered from manuals, photos and support calls, each with the page, photo or stretch of the call it came from.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='2' fill='%233b4331'/%3E%3Cpath d='M4 4h8v8H4z' fill='%23fff'/%3E%3Cellipse cx='8.5' cy='8.5' rx='3.4' ry='2.4' fill='none' stroke='%23c62a1c' stroke-width='1.4'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="style.css">
   <script type="module" src="app.js"></script>
@@ -22,20 +22,21 @@
     <details class="index" open>
       <summary>Choose one of the 40 test questions</summary>
       <p class="legend">
-        First mark: this project, which looks at the pictures. Second mark: the same code with every picture turned into a caption.
+        First mark: this project, which looks at the pictures. Second mark: the same code with every picture turned into a caption, where the text reranker picks all six places.
         <span><i class="mark right"></i> right</span> <span><i class="mark wrong"></i> wrong</span> <span><i class="mark refused"></i> cannot tell</span>
       </p>
       <nav id="questions" aria-label="Test questions"></nav>
     </details>
-    <article id="view" tabindex="-1" aria-live="polite"><p>Loading the saved answers.</p><noscript><p>This page needs JavaScript to show the answers.</p></noscript></article>
+    <article id="view" tabindex="-1"><p>Loading the saved answers.</p><noscript><p>This page needs JavaScript to show the answers.</p></noscript></article>
   </main>
   <section class="results">
     <h2>All 40 questions</h2>
     <p>The answers on this page were written once by Claude Haiku, saved, and judged by code. Nothing runs live here. The builder wrote the questions by looking at the pages.</p>
+    <p>After an outside review, gate S3 was applied exactly as written: every answer must cite a place that was shown, and an answer that says it cannot tell cites none. It was first published as a pass. The README lists everything the review changed.</p>
     <!-- results -->
   </section>
   <footer>
-    <p>The manuals are works of the US government. The photos belong to the people named under them. The support calls are synthetic: the builder wrote them and a speech model spoke them.</p>
+    <p>The manuals were published by US government departments. Four were written by the government, though the Air Force course says it used some copyrighted material with approval. The fan and pump sourcebooks were made by the Department of Energy with trade associations and hold material credited to companies, so their pages are not copied here: the page links open the PDFs. The photos are resized copies, under the licence named below each one, and belong to the people named there. The support calls are synthetic: the builder wrote them and a speech model spoke them.</p>
     <p><a href="https://github.com/karthik1210100/field-manual-rag">Code, method and limits</a></p>
   </footer>
 </body>

@@ -1,6 +1,6 @@
 import type { Box } from "../src/types.ts";
 import type { Kind } from "../evals/types.ts";
-import type { Call, Demo, Page, Photo, Place, Said } from "./demo.ts";
+import type { Call, Demo, Link, Page, Photo, Place, Said } from "./demo.ts";
 
 const GROUPS: [Kind, string][] = [
   ["picture", "Only in a picture"], ["text", "In the text of a manual"], ["photo", "In a photo"], ["call", "In a support call"], ["nothing", "Not in the books at all"],
@@ -40,7 +40,12 @@ function ring([left, top, right, bottom]: Box): HTMLElement {
 const isWhole = (box: Box) => box.every((edge, i) => edge === WHOLE[i]);
 const caption = (place: Page | Photo) => place.kind === "page"
   ? el("figcaption", {}, el("a", { href: `${place.url}#page=${place.page}` }, place.title), `, page ${place.page} of the PDF`)
-  : el("figcaption", {}, "Photo: ", el("a", { href: place.url }, place.title), ` by ${place.author}, `, el("a", { href: place.licenceUrl }, place.licence));
+  : el("figcaption", {}, "Photo: ", el("a", { href: place.url }, place.title), ` by ${place.author}, `, el("a", { href: place.licenceUrl }, place.licence), ", resized for this page.");
+
+/** A page that may not be copied here. The link opens it in the source PDF. */
+const showLink = (place: Link, name = "the answer") => el("figure", { class: "sheet link" },
+  el("p", {}, `This page is not copied here. To check ${name}, open `, el("a", { href: `${place.url}#page=${place.page}` }, `page ${place.page} of ${place.title}`), " (PDF)."),
+  el("figcaption", {}, place.status));
 
 /** The whole page with the ring, and the ringed part enlarged beside it. */
 function showImage(place: Page | Photo, box: Box = WHOLE, name = "the marked part"): HTMLElement {
@@ -65,7 +70,8 @@ function showCall(place: Call, from: number, cited?: string): HTMLElement {
 
 function showPlace(id: string, said?: Said): HTMLElement {
   const place: Place = demo.places[id]!, cite = said?.cite;
-  return place.kind === "call" ? showCall(place, cite?.from ?? 0, cite && id) : showImage(place, cite?.box, cite?.name);
+  if (place.kind === "call") return showCall(place, cite?.from ?? 0, cite && id);
+  return place.kind === "link" ? showLink(place, cite?.name) : showImage(place, cite?.box, cite?.name);
 }
 
 /** Army manuals put a heavy frame around a warning. A wrong answer deserves one. */

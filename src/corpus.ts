@@ -18,6 +18,8 @@ export const PAGE_PIXELS = 2048;
 export const pageImage = (manual: string, page: number) => `${DATA}pages/${manual}/${page}.jpg`;
 export const photoImage = (id: string) => `${DATA}photos/${id}.jpg`;
 export const manualTitle = (id: string) => MANUALS.find((m) => m.id === id)?.title ?? id;
+/** Whether a page such as "fans/47" may be copied into the repository and the demo. See `status` in corpus/manuals.json. */
+export const mayCopyPage = (place: string) => MANUALS.find(({ id }) => id === place.split("/")[0])?.copyPages ?? false;
 
 /** Every passage, page picture, photo and call moment that can be found. The ingest scripts write one file per source. */
 export async function loadChunks(): Promise<Chunk[]> {

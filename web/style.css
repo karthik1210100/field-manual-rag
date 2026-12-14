@@ -80,6 +80,8 @@ a[aria-current] .mark.wrong { color: #ff9a8d; }
 .results h3 { font-size: 1.3rem; margin: 1.75rem 0 0.5rem; }
 .results p { max-width: 46rem; }
 .scroll { overflow-x: auto; }
+.hint { display: none; margin: 0.25rem 0; font-size: 0.9rem; color: var(--soft); }
+@media (max-width: 50rem) { .hint { display: block; } }
 table { border-collapse: collapse; font-size: 0.95rem; min-width: 44rem; overflow-wrap: normal; }
 th, td { border: 1px solid var(--rule); padding: 0.4rem 0.7rem; text-align: left; vertical-align: top; }
 td { font-variant-numeric: tabular-nums; }
