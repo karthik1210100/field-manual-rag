@@ -80,9 +80,12 @@ position (reciprocal rank fusion) and the best 20 places go on.
 
 ### Can a text-only cross-encoder rank pictures?
 
-No, and pretending that it can is an easy mistake. A cross-encoder reads the question and a passage together. Given a
-chart page, it sees the words printed around the chart. Given a photo, it sees nothing at all. If it had the last
-word, every photo would lose to any paragraph that shares a word with the question.
+Not fairly. A cross-encoder reads the question and a passage together. Given a chart page, it sees the words printed
+around the chart: the figure's name, the paragraph that points to it, and whatever axis labels the text layer caught.
+That is often enough to find the page. On the tuning questions MiniLM put the right chart page first for 4 of 6, and second for one more
+(tables below). But it cannot tell whether the chart holds the reading, so two pages with the same words rank the
+same. Given a photo, it sees nothing at all. If it had the last word, every photo would lose to any paragraph that
+shares a word with the question.
 
 So each kind of evidence has a judge that can see it, and each judge fills its own **seats** among the six places that go to the
 model. The cross-encoder fills the seats for things made of words. The page search, which looks at the pixels, fills
@@ -95,3 +98,47 @@ In the caption-only version everything is words, so there the cross-encoder fill
 The model gets each page as labelled pieces: every passage as text, every figure as a picture cut from the page.
 It must cite the one piece that holds the answer. Code then checks that the label exists. An answer with no
 real label is replaced by "I cannot tell". Because every piece has a box, every citation can be shown as a crop.
+
+## Choices made by measuring
+
+All of these were measured on the 15 tuning questions only. The 40 evaluation questions were not run until the
+choices were fixed. `evals/tune.ts` repeats each measurement and saves it in `evals/results/`.
+
+**Page encoder on the graphics card.** ColModernVBERT took 9 to 12 seconds a page on the processor, and about 2.4
+seconds on the 6 GB card through WebGPU, model loading included. The 765 pages took two runs of about 15 minutes.
+Four pages encoded both ways gave the same 272 vectors each (cosine 1.0000), so the faster index is the same index.
+Questions are still encoded on the processor, because one short question takes well under a second.
+
+<!-- tuning -->
+<!-- /tuning -->
+
+## Alternatives turned down
+
+| Option | Why not |
+|---|---|
+| **Python, PyMuPDF and Qdrant**, as the brief suggested | The machine's Python had no package installer, and I could not bring one in. Every model here has an ONNX build that runs in Bun, so the project is TypeScript. PyMuPDF is also AGPL |
+| **Qdrant** in any form | Its local mode exists only in the Python client, and a server is one more program to run. 2,926 passages, 765 pages and 55 photos fit in memory, and a search over all of them is plain arithmetic in `src/search.ts` |
+| **pdf.js for the text** | In the scanned Air Force course it glued words together: 4% of characters were spaces, against 15 to 17% in the other manuals. poppler's `pdftotext` reads the same pages with normal spacing and gives each word a box |
+| **One score for all kinds** | A cross-encoder score, a page-search score and a photo score measure different things. Sorting them together would rank by whichever model happens to give bigger numbers |
+| **SigLIP 2 on each cut-out figure** | Not measured. Encoding 1,018 figures on the processor was more machine time than the shared laptop had to spare, and the page search above already shows how a picture search does against words |
+| **Captions for photos in this version too** | That is the trap the brief warns about. Photos are found by SigLIP 2 and shown to the answering model as photos |
+| **A larger cross-encoder** (`gte-reranker-modernbert-base`) | On the tuning questions it took about eight times as long as MiniLM and put the right place first less often. See the table above |
+
+## Known gaps
+
+- **I wrote the questions.** I looked at the pages and chose charts I could read, so the charts in the test are
+  cleaner than the average chart in these manuals. Hard scans with faint curves are under-represented.
+- **The figure finder is a heuristic.** A page whose drawing it misses never reaches the page search, and a page
+  whose figures it merges shows the model one large crop instead of two. I looked at a few dozen pages, not all 765.
+- **A call is cited by a stretch, not a second.** Whisper's pieces are joined into passages of about 30 seconds, so
+  that a question and its answer stay together. The citation points at the start of that stretch.
+- **The calls are clean.** They are synthetic, read by a speech model with added line noise. Real calls have people
+  talking over each other, accents and wind on a roof.
+- **Each answer is one call to the Claude CLI**, which adds its own start-up time and about 600 tokens of its own
+  context. An API client would be faster.
+- **Tolerances are mine.** A numeric answer is right within a quarter of the gap between two printed numbers on the
+  axis, or tighter. A stricter reader would mark some answers wrong.
+
+## What reviews changed
+
+Nothing yet. This section is filled in after the review round.

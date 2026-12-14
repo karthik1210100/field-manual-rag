@@ -97,12 +97,42 @@ ${speed()}
 These ${all.pictures.length + all.captions.length} answers cost $${dollars(VERSIONS.flatMap((v) => all[v].map(({ row }) => row.costUsd)))}. Writing the ${captions.length} captions cost $${dollars(captions.map(({ usage }) => usage.costUsd))}.`;
 }
 
-if (import.meta.main) {
-  const path = new URL("../README.md", import.meta.url), readme = await Bun.file(path).text();
-  const start = readme.indexOf(START) + START.length, end = readme.indexOf(END);
-  if (end < start) throw new Error(`README.md has no ${START} and ${END}`);
-  const updated = `${readme.slice(0, start)}\n${results()}\n${readme.slice(end)}`;
+/** The tables behind the measured choices in docs/DESIGN.md. Only the tuning questions were used. */
+async function tuning() {
+  const read = (name: string) => Bun.file(new URL(`results/tuning-${name}.json`, import.meta.url)).json() as Promise<Record<string, number | null>[]>;
+  const [searches, rerankers, seats] = await Promise.all(["searches", "rerankers", "seats"].map(read));
+  const within = (ranks: (number | null)[], k: number) => ranks.filter((rank) => rank !== null && rank <= k).length;
+  const options = (rows: Record<string, unknown>[]) => Object.keys(rows[0]!).filter((key) => !["id", "places"].includes(key) && !key.endsWith(", ms"));
+  const ranks = (rows: Record<string, number | null>[], option: string) => rows.map((row) => row[option] ?? null);
+  return `**Which search finds a chart.** Where each search ranks the right page for the ${searches!.length} picture tuning questions, out of every page.
+
+${markdown(["Search", "Right page first", "In the top 5", "In the top 20"], options(searches!).map((o) => [o, ...[1, 5, 20].map((k) => within(ranks(searches!, o), k))]))}
+
+**Which cross-encoder.** The same 20 candidate places for each of the ${rerankers!.length} tuning questions that have words to read.
+
+${markdown(["Cross-encoder", "Right place first", "In the top 3", "Seconds, middle", "Seconds, slowest"], options(rerankers!).map((o) => {
+    const ms = rerankers!.map((row) => row[`${o}, ms`]!);
+    return [o, within(ranks(rerankers!, o), 1), within(ranks(rerankers!, o), 3), seconds(percentile(ms, 50)), seconds(Math.max(...ms))];
+  }))}
+
+**How many seats each judge gets.** Tuning questions whose right place was among the six shown to the model, of ${seats![0]!.of}.
+
+${markdown(["Words", "Page search", "Photo search", "Picture", "Text", "Photo", "Call", "All"], seats!.map((row) =>
+    [row.read!, row.seen!, row.photo!, row.picture!, row.text!, row.photoFound!, row.call!, row.all!]))}`;
+}
+
+/** Puts `body` between the two markers in a file. Without --write it only checks that the file already says so. */
+async function between(file: string, start: string, end: string, body: string) {
+  const path = new URL(file, import.meta.url), text = await Bun.file(path).text();
+  const from = text.indexOf(start) + start.length, to = text.indexOf(end);
+  if (to < from) throw new Error(`${file} has no ${start} and ${end}`);
+  const updated = `${text.slice(0, from)}\n${body}\n${text.slice(to)}`;
   if (process.argv.includes("--write")) await Bun.write(path, updated);
-  else if (updated !== readme) throw new Error("README.md does not match the saved results. Run: bun evals/report.ts --write");
-  console.log("README.md matches the saved results");
+  else if (updated !== text) throw new Error(`${file} does not match the saved results. Run: bun evals/report.ts --write`);
+}
+
+if (import.meta.main) {
+  await between("../README.md", START, END, results());
+  await between("../docs/DESIGN.md", "<!-- tuning -->", "<!-- /tuning -->", await tuning());
+  console.log("README.md and docs/DESIGN.md match the saved results");
 }
