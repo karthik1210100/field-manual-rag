@@ -23,7 +23,7 @@ answer, the marked page, and what the caption-only version said.
 5. **Code checks the citation.** If the cited piece was not shown, the answer is withheld. "I cannot tell" is
    always allowed.
 
-The library is 1,370 pages of US government manuals, 74 photos and 10 support calls.
+The library is 1,370 pages of US government manuals, 55 photos and 10 support calls.
 **The calls are synthetic.** I wrote them and a speech model spoke them, with line noise added, because no public
 recordings exist. Whisper then had to understand them.
 
