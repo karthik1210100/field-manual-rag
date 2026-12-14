@@ -3,7 +3,7 @@ import { loadCaptions, loadChunks } from "./corpus.ts";
 import { crossEncoder, photoQuestionEncoder, textEncoder } from "./encoders.ts";
 import { placeOf, rankPlaces } from "./evidence.ts";
 import { pageEncoder } from "./page-encoder.ts";
-import { candidates, chooseEvidence, type Lanes } from "./retrieve.ts";
+import { candidates, chooseEvidence, SEATS, type Lanes } from "./retrieve.ts";
 import { lateInteraction, nearest } from "./search.ts";
 import { loadTable } from "./store.ts";
 import type { Chunk } from "./types.ts";
@@ -22,7 +22,7 @@ export type Library = {
 /** How deep each search looks before the results are merged. */
 const DEPTH = 40;
 
-export async function openLibrary(version: Version): Promise<Library> {
+export async function openLibrary(version: Version, seats = SEATS): Promise<Library> {
   const chunks = await chunksFor(version), byId = new Map(chunks.map((chunk) => [chunk.id, chunk]));
   const [words, crossRead] = await Promise.all([textEncoder(), crossEncoder()]);
   const textLanes = version === "pictures" ? ["text", "call"] as const : ["text", "call", "caption"] as const;
@@ -55,7 +55,7 @@ export async function openLibrary(version: Version): Promise<Library> {
     async find(question) {
       const started = performance.now(), { lanes, passages } = await search(question), searched = performance.now();
       const read = rankPlaces(passages, await crossRead(question, passages.map(({ text }) => text)));
-      return { lanes, read, evidence: chooseEvidence(lanes, read), ms: { search: Math.round(searched - started), rerank: Math.round(performance.now() - searched) } };
+      return { lanes, read, evidence: chooseEvidence(lanes, read, seats), ms: { search: Math.round(searched - started), rerank: Math.round(performance.now() - searched) } };
     },
   };
 }

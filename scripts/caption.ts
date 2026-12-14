@@ -5,7 +5,7 @@
  */
 import { z } from "zod";
 import { resume } from "../src/batch.ts";
-import { askClaude } from "../src/claude.ts";
+import { askClaude, MODEL } from "../src/claude.ts";
 import { CAPTIONS, loadChunks, manualTitle, pageImage, photoImage } from "../src/corpus.ts";
 import { crop } from "../src/crop.ts";
 
@@ -32,7 +32,7 @@ const photos = chunks.filter((chunk) => chunk.modality === "photo")
 const wanted = [...photos, ...figures].filter(({ id }) => id.startsWith(process.argv[2] ?? ""));
 const rows = await resume(CAPTIONS, wanted, async ({ source, page, figure, from, path }) => {
   const image = await crop(path, figure?.box);
-  const { value, usage } = await askClaude("haiku", SYSTEM, [{ image, mediaType: "image/jpeg" }, { text: `This is from ${from}. Describe it.` }], Caption);
-  return { source, page, figure, text: `${value.summary}\n${value.details}`, usage };
+  const { value, usage, model } = await askClaude(MODEL, SYSTEM, [{ image, mediaType: "image/jpeg" }, { text: `This is from ${from}. Describe it.` }], Caption);
+  return { source, page, figure, text: `${value.summary}\n${value.details}`, model, usage };
 });
 console.log(`${rows.length} captions, $${rows.reduce((sum, { usage }) => sum + usage.costUsd, 0).toFixed(3)}`);

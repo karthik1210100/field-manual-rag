@@ -11,8 +11,15 @@ export const counts = (outcomes: Outcome[]): Record<Outcome, number> => ({
   "cannot tell": outcomes.filter((o) => o === "cannot tell").length,
 });
 
-/** Every answer must name a piece of evidence that was really shown. Saying "I cannot tell" needs none. */
-export const checkable = ({ answer, pieces }: Answered) => !answer.canTell || pieces.some(({ label }) => label === answer.cite);
+/** Gate S3 as written: the answer names a piece that was shown, and that piece can be shown to a person as a crop. */
+export function citesWithCrop({ answer, pieces }: Answered): boolean {
+  const pin = answer.canTell ? pieces.find(({ label }) => label === answer.cite) : undefined;
+  if (!pin) return false;
+  if (pin.place.startsWith("photo-")) return true;
+  if (pin.place.startsWith("call-")) return pin.from !== undefined && pin.to !== undefined && pin.to > pin.from;
+  const [left, top, right, bottom] = pin.box ?? [0, 0, 0, 0];
+  return left >= 0 && top >= 0 && right <= 1 && bottom <= 1 && right > left && bottom > top;
+}
 
 /**
  * Exact two-sided sign test. `onlyA` questions were right in A alone, `onlyB` in B alone. It gives the chance of a split

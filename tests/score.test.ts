@@ -1,8 +1,9 @@
 import { describe, expect, test } from "bun:test";
-import { checkable, counts, pairedChance, percentile } from "../evals/score.ts";
+import { citesWithCrop, counts, pairedChance, percentile } from "../evals/score.ts";
 import type { Answered } from "../evals/types.ts";
+import type { Pin } from "../src/evidence.ts";
 
-const row = (cite: string, pieces: { label: string; place: string }[], canTell = true): Answered => ({
+const row = (cite: string, pieces: Pin[], canTell = true): Answered => ({
   id: "q", lanes: {}, read: [], evidence: [], pieces, answer: { canTell, answer: "", value: 1, unit: "", cite }, ms: { search: 0, rerank: 0, crops: 0, answer: 0, api: 0, total: 0 }, costUsd: 0,
 });
 
@@ -20,14 +21,25 @@ describe("counts", () => {
   });
 });
 
-describe("checkable", () => {
-  const pieces = [{ label: "E1.1", place: "fans/47" }];
-  test("an answer must cite a piece that was shown", () => {
-    expect(checkable(row("E1.1", pieces))).toBe(true);
-    expect(checkable(row("E2.1", pieces))).toBe(false);
+// Changed after the review: gate S3 says every answer names a place that was shown and shows a crop of it. The old
+// check passed "I cannot tell" and never looked at the crop, so it could not fail.
+describe("citesWithCrop", () => {
+  const pieces: Pin[] = [
+    { label: "E1.1", place: "fans/47", box: [0.1, 0.2, 0.9, 0.6] }, { label: "E1.2", place: "fans/47" }, { label: "E1.3", place: "fans/47", box: [0.5, 0.5, 0.5, 0.9] },
+    { label: "E2.1", place: "photo-07" }, { label: "E3.1", place: "call-05/2", from: 35, to: 50 },
+  ];
+  test("a shown piece of a page needs a box to crop", () => {
+    expect(citesWithCrop(row("E1.1", pieces))).toBe(true);
+    expect(citesWithCrop(row("E1.2", pieces))).toBe(false);
+    expect(citesWithCrop(row("E1.3", pieces))).toBe(false);
   });
-  test("saying 'I cannot tell' needs no citation", () => {
-    expect(checkable(row("", pieces, false))).toBe(true);
+  test("a photo is shown whole, and a call by its stretch", () => {
+    expect(citesWithCrop(row("E2.1", pieces))).toBe(true);
+    expect(citesWithCrop(row("E3.1", pieces))).toBe(true);
+  });
+  test("a piece that was not shown, or no citation at all, fails", () => {
+    expect(citesWithCrop(row("E9.1", pieces))).toBe(false);
+    expect(citesWithCrop(row("", pieces, false))).toBe(false);
   });
 });
 

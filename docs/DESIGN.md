@@ -23,6 +23,8 @@ against the shortcut, done as well as I can do it.
 - **G3.** Every answer names the exact place it was read from, and code checks that the place was really shown.
 - **G4.** "I cannot tell" is a good answer. A wrong number is a bad one, and the two are counted apart.
 - **G5.** The comparison with captions is fair: same code, same model, same number of places.
+  *Not met as built, found in review:* the two versions used different rules for choosing those places, and read
+  different amounts of evidence. See "What reviews changed".
 - **G6.** Everything that needs no model is repeated in CI from saved results.
 
 **Not goals:** a chat, user accounts, uploading your own manuals, or advice you can act on without reading the
@@ -39,6 +41,10 @@ page. The answer is a pointer to a page, not a replacement for it.
 | **S5. Safe to act on** | At most 4 wrong answers out of 40. "I cannot tell" is not a wrong answer. A made-up answer to a question the corpus cannot answer is |
 
 S1 to S4 come from the project brief. S5 is mine, because a wrong number on a roof is worse than no number.
+
+S3 was first judged by a check that let every "I cannot tell" pass and never looked at a crop. After the review it is
+judged as written: every answer, including one that says "I cannot tell", must name a place that was shown, with a
+crop. G4 calls "I cannot tell" a good answer, but S3's words make no exception for it, so S3 now fails.
 
 ## How it works
 
@@ -91,7 +97,10 @@ So each kind of evidence has a judge that can see it, and each judge fills its o
 model. The cross-encoder fills the seats for things made of words. The page search, which looks at the pixels, fills
 the seats for charts. SigLIP fills the seat for a photo. Scores of different judges are never compared.
 
-In the caption-only version everything is words, so there the cross-encoder fills all six seats.
+In the caption-only version everything is words, so there the cross-encoder fills all six seats. That made the two
+versions' rules for choosing evidence different. The review found that the difference hid right pages from the
+picture version on the test. On the tuning questions the cross-encoder-only rule had lost every photo instead (the
+seats table below), which is why the seats existed. A rule that serves both still needs to be found.
 
 ### Answer
 
@@ -140,12 +149,13 @@ Questions are still encoded on the processor. All four searches together take ab
 **What the tables decided.** MiniLM int8 reranks: it put the right place first more often than the ModernBERT
 reranker, in an eighth of the time. The seats tied, so the split chosen before tuning stayed. The first table is the
 warning I did not act on: the page search found chart pages far less often than plain text search. Giving it seats
-neither helped nor hurt on the tuning questions, so it stayed in. On the test it is the main reason the picture
-version misses pages that the caption version finds.
+neither helped nor hurt on the tuning questions, so it stayed in. I first wrote here that it is the main reason the
+picture version misses pages on the test. The review showed otherwise: most of those misses came from the seats and
+from merging the ranked lists, not from the page search alone ("Added after the review" in the README).
 
 **Haiku, not Sonnet.** The brief allowed Sonnet for the picture questions if reading charts was what failed. It was
 not: on the pages both versions saw, Haiku read nearly all of them right (the "finding and reading apart" line in
-the README). Finding the page failed, and a larger reader cannot fix that.
+the README). Choosing the pages failed, and a larger reader cannot fix that.
 
 ## Alternatives turned down
 
@@ -168,8 +178,15 @@ the README). Finding the page failed, and a larger reader cannot fix that.
   the tuning set was not blind to the style of the test.
 - **The figure finder is a heuristic.** A page whose drawing it misses never reaches the page search, and a page
   whose figures it merges shows the model one large crop instead of two. I looked at a few dozen pages, not all 765.
-- **A call is cited by a stretch, not a second.** Whisper's pieces are joined into passages of about 30 seconds, so
-  that a question and its answer stay together. The citation points at the start of that stretch.
+- **A call is cited by half a call, not a second.** Whisper's pieces are joined into passages of about 30 seconds,
+  so that a question and its answer stay together. These calls are about a minute long, so each is cut into two
+  stretches, and most call answers cite the first, from 0:00. Cutting finer would mean re-running everything that
+  depends on the calls, so the wording was changed instead.
+- **The two versions read different amounts.** In the middle question the caption version read about twice as many
+  pieces and several times the text of the picture version, and the picture version shows at most three figures of
+  a page. No saved outcome is known to turn on it, but the comparison is not like for like.
+- **Merging by position can drop a good page.** Reciprocal rank fusion rewards a place that several lists agree on.
+  A page that only the page search ranks well can fall past the 20 kept, as one test question showed.
 - **The calls are clean.** They are synthetic, read by a speech model with added line noise. Real calls have people
   talking over each other, accents and wind on a roof.
 - **Each answer is one call to the Claude CLI**, which adds its own start-up time and about 600 tokens of its own
@@ -179,4 +196,17 @@ the README). Finding the page failed, and a larger reader cannot fix that.
 
 ## What reviews changed
 
-Nothing yet. This section is filled in after the review round.
+One outside review, after the results were published. The reviewer recomputed every published number, and they held.
+The findings were about the diagnosis, one gate check, licences and wording. New checks and runs sit beside the
+recorded results and are labelled "added after the review". Code fixes started as tests that failed first.
+
+| # | Finding | What changed | Published numbers that moved |
+|---|---|---|---|
+| 1 | The README blamed the page search for the picture version's misses. In fact it gave the cross-encoder 3 of 6 places and always one to a photo, while the caption version gave it all 6. Two misses (ranked 4th by the cross-encoder) came from that rule, one from rank merging, two from search | Diagnosis corrected in the README and above. "Same code" now names the different rule. A test replays both rules on the saved searches (`tests/after-review.test.ts`). The picture version was run again on the 15 picture questions with the caption rule, beside the recorded run | None of the recorded ones. New: the replay (12 of 15 pages shown against 10) and the re-run (10 right, against 12 for captions). S2 stays a fail as recorded |
+| 2 | S3 could not fail: the citation check drops unshown citations before saving, the S3 check passed every "I cannot tell", and nothing checked the crop. The judge passed a right number cited from a wrong page, a value its own words contradicted, and denied words | S3 applied as written, with a crop check (`citesWithCrop`). The judge now needs a right cited place, words that agree with the value, and no denial (`tests/judge.test.ts`). pic-10's diagram is printed twice, so hvac-controls/89 was added as a right place, marked `corrected` | S3: pass, "40 of 40", became fail, "27 of 27 citing answers; 13 cite nothing". For the picture version's picture questions, "Merged, top 5" and "Shown to the model" in the "Finding the page" table went from 9 to 10, and the "finding and reading apart" line went from 9 shown, 8 and 8 right, to 10 shown, 9 and 9 right. No answer changed outcome under the new judge |
+| 3 | Raw answers were not saved, so "I cannot tell" answers and S1's text-only runs cannot be audited | Rows now keep the model's own answer (`said`) and the model's name | None. The existing runs are marked as not auditable this way |
+| 4 | The demo and README called every manual a US government work. The fan and pump sourcebooks were made with trade associations and hold company material. Most photos are CC BY-SA | The sourcebooks' pages were taken out of the repository, its history and the demo, which links to the PDFs instead (`tests/licences.test.ts`). The footer, the README and `corpus/manuals.json` say exactly what each manual is. Photo captions say the copies were resized. `LICENSE` stays plain MIT, and the exceptions are listed in the README | None |
+| 5 | The versions read different amounts of evidence | Disclosed, from `evals/evidence-size.ts` | None |
+| 6 | A call citation is half a call, and the demo promised "the second it came from" | Wording changed in the demo and here. The calls were not cut again | None |
+| 7 | Demo: tables without names, `aria-live` on the answer, and no sign at 390 px that a table scrolls | Named regions, `aria-live` removed (focus already moves to the answer), a visible hint above each table on narrow screens. Checked in headless Chrome, failing first | None |
+| 8 | The model was not pinned, and rows did not say which model answered | `claude-haiku-5-5` is pinned and recorded in every new row. The earlier runs asked for the alias "haiku", and which model that was is inferred, not recorded | None |

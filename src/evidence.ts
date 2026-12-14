@@ -8,6 +8,9 @@ export type Pin = { label: string; place: string; box?: Box; name?: string; from
 
 const WHOLE_PAGE: Box = [0, 0, 1, 1];
 
+/** The place of the shown piece that an answer cites, or nothing if it cites none. */
+export const placeCited = ({ cite }: { cite: string }, pieces: Pin[]) => pieces.find(({ label }) => label === cite)?.place;
+
 /** Where a technician would look to check an answer: a page, a photo or a moment of a call. */
 export const placeOf = (chunk: Chunk) => (chunk.page ? `${chunk.source}/${chunk.page}` : chunk.modality === "caption" ? chunk.source : chunk.id);
 

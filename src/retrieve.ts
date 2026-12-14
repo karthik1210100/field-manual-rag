@@ -10,6 +10,8 @@ export const K = 20;
 export type Seats = { read: number; seen: number; photo: number };
 // Chosen before tuning. Five splits tied on the tuning questions (docs/DESIGN.md), so it stayed.
 export const SEATS: Seats = { read: 3, seen: 2, photo: 1 };
+/** The caption version's rule: the cross-encoder fills all six places. Used on the picture version only after the review. */
+export const WORDS_ONLY: Seats = { read: 6, seen: 0, photo: 0 };
 
 /** Merges the parallel searches into the k places that are worth a closer look. */
 export const candidates = (lanes: Lanes, k = K) => fuse(Object.values(lanes), k);

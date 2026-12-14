@@ -17,6 +17,8 @@ export type Question = {
   figure?: string;
   /** Where the tolerance came from, or how the answer was found. */
   how?: string;
+  /** A change made after the evaluation was run, and why. */
+  corrected?: string;
 };
 
 /** One question answered by one version. Everything in the report is worked out from these rows. */

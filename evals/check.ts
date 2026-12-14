@@ -6,7 +6,7 @@
 import { chooseEvidence } from "../src/retrieve.ts";
 import { gates } from "./report.ts";
 import { judged, QUESTIONS, VERSIONS } from "./results.ts";
-import { checkable, counts } from "./score.ts";
+import { citesWithCrop, counts } from "./score.ts";
 
 /** What was published. Lower it only together with the README, and say why in the commit. */
 const FLOOR = { pictures: { right: 31, wrong: 1 }, captions: { right: 34, wrong: 1 } };
@@ -17,7 +17,7 @@ for (const version of VERSIONS) {
   if (right < FLOOR[version].right) problems.push(`${version}: ${right} right, was ${FLOOR[version].right}`);
   if (wrong > FLOOR[version].wrong) problems.push(`${version}: ${wrong} wrong, was ${FLOOR[version].wrong}`);
   for (const { row } of rows) {
-    if (!checkable(row)) problems.push(`${version} ${row.id}: cites ${row.answer.cite}, which was not shown`);
+    if (row.answer.canTell && !citesWithCrop(row)) problems.push(`${version} ${row.id}: cites ${row.answer.cite}, which was not shown or has no crop`);
     const evidence = chooseEvidence(row.lanes, row.read);
     if (evidence.join() !== row.evidence.join()) problems.push(`${version} ${row.id}: the code now shows ${evidence}, the answer was written from ${row.evidence}`);
   }

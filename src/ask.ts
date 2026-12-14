@@ -1,5 +1,5 @@
 import { Answer, withCheckedCitation } from "./answer.ts";
-import { askClaude, type Part } from "./claude.ts";
+import { askClaude, MODEL, type Part } from "./claude.ts";
 import { manualTitle, pageImage, photoImage } from "./corpus.ts";
 import { crop } from "./crop.ts";
 import { gather, pin, type Piece, type Pin } from "./evidence.ts";
@@ -18,13 +18,17 @@ photographs and transcripts of support calls. Never use outside knowledge.
 /** Everything that happened to one question. The evaluation saves this, and the numbers in the README come from it. */
 export type Asked = Omit<Found, "ms"> & {
   pieces: Pin[];
+  /** The answer after its citation was checked. An answer that cites nothing shown becomes "I cannot tell". */
   answer: Answer;
+  /** What the model said, before that check, and which model said it. Runs saved before the review do not have these. */
+  said?: Answer;
+  model?: string;
   /** Milliseconds by the wall clock. `api` is the part of `answer` that the model itself took. */
   ms: { search: number; rerank: number; crops: number; answer: number; api: number; total: number };
   costUsd: number;
 };
 
-export async function ask({ find, chunks }: Library, question: string, model = "haiku"): Promise<Asked> {
+export async function ask({ find, chunks }: Library, question: string, model = MODEL): Promise<Asked> {
   const started = performance.now(), since = (from: number) => Math.round(performance.now() - from);
   const searching = find(question);
   const showing = searching.then(async ({ evidence }) => {
@@ -32,12 +36,14 @@ export async function ask({ find, chunks }: Library, question: string, model = "
     return { pieces, parts: [...parts, { text: `Question: ${question}` }], crops: since(from), ready: performance.now() };
   });
   // The model's program starts while the search runs, so its start-up costs less time.
-  const { value, usage } = await askClaude(model, SYSTEM, showing.then(({ parts }) => parts), Answer);
+  const reply = await askClaude(model, SYSTEM, showing.then(({ parts }) => parts), Answer), { value, usage } = reply;
   const total = since(started), { ms, ...found } = await searching, { pieces, crops, ready } = await showing;
   return {
     ...found,
     pieces: pieces.map(pin),
     answer: withCheckedCitation(value, pieces.map(({ label }) => label)),
+    said: value,
+    model: reply.model,
     ms: { ...ms, crops, answer: since(ready), api: usage.apiMs, total },
     costUsd: usage.costUsd,
   };

@@ -5,7 +5,7 @@
 import { Answer, withCheckedCitation } from "../src/answer.ts";
 import { show, SYSTEM } from "../src/ask.ts";
 import { resume } from "../src/batch.ts";
-import { askClaude } from "../src/claude.ts";
+import { askClaude, MODEL } from "../src/claude.ts";
 import { loadChunks } from "../src/corpus.ts";
 import { gather } from "../src/evidence.ts";
 import { judge } from "../src/judge.ts";
@@ -23,9 +23,11 @@ const tries = (questions as Question[]).filter(({ kind }) => kind === "picture")
   .flatMap((q) => Array.from({ length: TRIES }, (_, i) => ({ ...q, id: `${q.id}/${i + 1}` })));
 const rows = await resume("evals/results/text-only.jsonl", tries, async ({ question, places, expected }) => {
   const pieces = gather([...new Set(places.flatMap(withNeighbours))], chunks);
-  const { value, usage } = await askClaude("haiku", SYSTEM, [...await show(pieces), { text: `Question: ${question}` }], Answer);
+  const { value, usage, model } = await askClaude(MODEL, SYSTEM, [...await show(pieces), { text: `Question: ${question}` }], Answer);
   const answer = withCheckedCitation(value, pieces.map(({ label }) => label));
-  return { outcome: judge(expected, answer), answer: answer.answer, costUsd: usage.costUsd };
+  // Any page it was given counts: the test asks whether text can answer, not whether it cites the figure's page.
+  const outcome = judge({ expected, places: pieces.map(({ place }) => place) }, answer, pieces.find(({ label }) => label === answer.cite)?.place);
+  return { outcome, answer: answer.answer, said: value, model, costUsd: usage.costUsd };
 });
 for (const { id, outcome, answer } of rows.toSorted((a, b) => a.id.localeCompare(b.id))) console.log(id, outcome, outcome === "cannot tell" ? "" : answer);
 console.log(`$${rows.reduce((sum, { costUsd }) => sum + costUsd, 0).toFixed(3)}`);

@@ -5,7 +5,11 @@ import { z } from "zod";
 
 export type Part = { text: string } | { image: Uint8Array; mediaType: "image/png" | "image/jpeg" };
 export type Usage = { costUsd: number; apiMs: number; inputTokens: number; outputTokens: number };
-export type Reply<T> = { value: T; usage: Usage };
+/** `model` is the model that wrote the reply, as the CLI names it. */
+export type Reply<T> = { value: T; usage: Usage; model: string };
+
+/** Pinned, so that an alias moving to a newer model cannot change the results unseen. The runs before the review used "haiku". */
+export const MODEL = "claude-haiku-5-5";
 
 const EMPTY_FOLDER = mkdtempSync(join(tmpdir(), "fieldmanual-"));
 
@@ -31,11 +35,18 @@ export async function askClaude<T>(model: string, system: string, parts: Part[] 
   child.stdin.write(`${JSON.stringify({ type: "user", message: { role: "user", content } })}\n`);
   child.stdin.end();
   const [output, code] = await Promise.all([new Response(child.stdout).text(), child.exited]);
-  const result = output.trim().split("\n").map((line) => JSON.parse(line)).find((event) => event.type === "result");
+  return readReply(output, code, schema);
+}
+
+/** Takes the checked answer, the usage and the model's name out of the CLI's events, and nothing else. */
+export function readReply<T>(output: string, code: number, schema: z.ZodType<T>): Reply<T> {
+  const events = output.trim().split("\n").map((line) => JSON.parse(line));
+  const result = events.find((event) => event.type === "result");
   if (code !== 0 || !result?.structured_output) throw new Error(`The model gave no answer (exit ${code}, ${result?.subtype ?? "no result"})`);
   const { input_tokens = 0, cache_read_input_tokens = 0, cache_creation_input_tokens = 0, output_tokens = 0 } = result.usage;
   return {
     value: schema.parse(result.structured_output),
+    model: events.find((event) => event.type === "assistant")?.message?.model ?? "unknown",
     usage: {
       costUsd: result.total_cost_usd, apiMs: result.duration_api_ms,
       inputTokens: input_tokens + cache_read_input_tokens + cache_creation_input_tokens, outputTokens: output_tokens,

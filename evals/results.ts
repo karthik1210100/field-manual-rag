@@ -1,4 +1,5 @@
 /** Reads the saved answers and scores them. No model and no index is needed, so this also runs in CI. */
+import { placeCited } from "../src/evidence.ts";
 import { judge, type Outcome } from "../src/judge.ts";
 import type { Version } from "../src/library.ts";
 import raw from "./questions.json";
@@ -15,6 +16,6 @@ export async function judged(split: Split, version: Version, run = 1): Promise<J
   return QUESTIONS.filter((q) => q.split === split).map((question) => {
     const row = rows.get(question.id);
     if (!row) throw new Error(`${version} has no saved answer for ${question.id}`);
-    return { question, row, outcome: judge(question.expected, row.answer) };
+    return { question, row, outcome: judge(question, row.answer, placeCited(row.answer, row.pieces)) };
   });
 }
