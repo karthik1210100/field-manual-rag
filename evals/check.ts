@@ -9,7 +9,7 @@ import { judged, QUESTIONS, VERSIONS } from "./results.ts";
 import { checkable, counts } from "./score.ts";
 
 /** What was published. Lower it only together with the README, and say why in the commit. */
-const FLOOR = { pictures: { right: 0, wrong: 40 }, captions: { right: 0, wrong: 40 } };
+const FLOOR = { pictures: { right: 31, wrong: 1 }, captions: { right: 34, wrong: 1 } };
 
 const problems: string[] = [];
 for (const version of VERSIONS) {

@@ -17,6 +17,7 @@ const OUTCOMES: Outcome[] = ["right", "wrong", "cannot tell"];
 const START = "<!-- results -->", END = "<!-- /results -->";
 
 const all = Object.fromEntries(await Promise.all(VERSIONS.map(async (v) => [v, await judged("eval", v)]))) as Record<Version, Judged[]>;
+const again = Object.fromEntries(await Promise.all(VERSIONS.map(async (v) => [v, await judged("eval", v, 2)]))) as Record<Version, Judged[]>;
 const textOnly = await readRows<{ id: string; outcome: Outcome; costUsd: number }>("results/text-only.jsonl");
 const captions = await readRows<{ usage: { costUsd: number } }>("../corpus/captions.jsonl");
 
@@ -73,6 +74,18 @@ function speed() {
     [name, ...VERSIONS.flatMap((v) => [50, 95].map((p) => seconds(percentile(all[v].map(({ row }) => row.ms[stage]), p))))]));
 }
 
+/** Finding and reading apart: how often the right page reached the model, and how each version read the pages both saw. */
+function findingAndReading() {
+  const shown = (version: Version) =>
+    new Set(ofKind(version, "picture").filter(({ row, question }) => hitAt(row.evidence, question.places, Infinity)).map(({ question }) => question.id));
+  const ours = shown("pictures"), theirs = shown("captions"), both = [...ours].filter((id) => theirs.has(id));
+  const right = (version: Version) => ofKind(version, "picture").filter(({ question, outcome }) => both.includes(question.id) && outcome === "right").length;
+  return `Finding and reading apart: the right page reached the model for ${ours.size} of ${ofKind("pictures", "picture").length} picture questions with pictures, and ${theirs.size} with captions. On the ${both.length} where both versions saw it, pictures got ${right("pictures")} right and captions ${right("captions")}.`;
+}
+
+/** How many questions a second run of the same version judged differently. */
+const moved = (version: Version) => all[version].filter(({ outcome }, i) => again[version][i]!.outcome !== outcome).length;
+
 function results() {
   const right = (version: Version) => ofKind(version, "picture").filter(({ outcome }) => outcome === "right").map(({ question }) => question.id);
   const ours = right("pictures"), theirs = right("captions");
@@ -86,6 +99,10 @@ ${markdown(answerTable.head, answerTable.rows)}
 On the picture questions, ${onlyOurs} were right with pictures alone and ${onlyTheirs} with captions alone. If the two versions were
 equally good, a split at least that uneven would come up by luck ${Math.ceil(100 * pairedChance(onlyOurs, onlyTheirs))}% of the time (sign test).
 
+${findingAndReading()}
+
+A second run, with nothing changed, gave a different outcome for ${moved("pictures")} of ${all.pictures.length} questions with pictures and ${moved("captions")} with captions. The gates use the first run.
+
 **Finding the page.** How often a right page, photo or call was near the top.
 
 ${finding()}
@@ -94,7 +111,7 @@ ${finding()}
 
 ${speed()}
 
-These ${all.pictures.length + all.captions.length} answers cost $${dollars(VERSIONS.flatMap((v) => all[v].map(({ row }) => row.costUsd)))}. Writing the ${captions.length} captions cost $${dollars(captions.map(({ usage }) => usage.costUsd))}.`;
+These ${all.pictures.length + all.captions.length} answers cost $${dollars(VERSIONS.flatMap((v) => all[v].map(({ row }) => row.costUsd)))}, and the second run $${dollars(VERSIONS.flatMap((v) => again[v].map(({ row }) => row.costUsd)))}. Writing the ${captions.length.toLocaleString("en-US")} captions cost $${dollars(captions.map(({ usage }) => usage.costUsd))}.`;
 }
 
 /** The tables behind the measured choices in docs/DESIGN.md. Only the tuning questions were used. */
@@ -115,7 +132,7 @@ ${markdown(["Cross-encoder", "Right place first", "In the top 3", "Seconds, midd
     return [o, within(ranks(rerankers!, o), 1), within(ranks(rerankers!, o), 3), seconds(percentile(ms, 50)), seconds(Math.max(...ms))];
   }))}
 
-**How many seats each judge gets.** Tuning questions whose right place was among the six shown to the model, of ${seats![0]!.of}.
+**How many seats each judge gets.** Tuning questions whose right place was among the places shown to the model, of ${seats![0]!.of}.
 
 ${markdown(["Words", "Page search", "Photo search", "Picture", "Text", "Photo", "Call", "All"], seats!.map((row) =>
     [row.read!, row.seen!, row.photo!, row.picture!, row.text!, row.photoFound!, row.call!, row.all!]))}`;

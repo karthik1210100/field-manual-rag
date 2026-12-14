@@ -1,7 +1,7 @@
 # Field Manual RAG: design
 
 - **Author:** Karthikeyan (karthik1210100)
-- **Status:** Draft. The ship gates below were written before any evaluation was run.
+- **Status:** Evaluated. The ship gates below were written before any evaluation was run. Results, failed gates included, are in the README.
 - **Date:** 2026-12-12
 
 ## The problem
@@ -107,10 +107,41 @@ choices were fixed. `evals/tune.ts` repeats each measurement and saves it in `ev
 **Page encoder on the graphics card.** ColModernVBERT took 9 to 12 seconds a page on the processor, and about 2.4
 seconds on the 6 GB card through WebGPU, model loading included. The 765 pages took two runs of about 15 minutes.
 Four pages encoded both ways gave the same 272 vectors each (cosine 1.0000), so the faster index is the same index.
-Questions are still encoded on the processor, because one short question takes well under a second.
+Questions are still encoded on the processor. All four searches together take about a second (see the README).
 
 <!-- tuning -->
+**Which search finds a chart.** Where each search ranks the right page for the 6 picture tuning questions, out of every page.
+
+| Search | Right page first | In the top 5 | In the top 20 |
+| --- | ---: | ---: | ---: |
+| ColModernVBERT on the page | 0 | 2 | 3 |
+| BGE on the words of the page | 5 | 5 | 5 |
+
+**Which cross-encoder.** The same 20 candidate places for each of the 12 tuning questions that have words to read.
+
+| Cross-encoder | Right place first | In the top 3 | Seconds, middle | Seconds, slowest |
+| --- | ---: | ---: | ---: | ---: |
+| gte-reranker-modernbert-base int8 | 5 | 9 | 3.5 | 4.5 |
+| ms-marco-MiniLM-L-6-v2 fp32 | 9 | 10 | 0.8 | 1.0 |
+| ms-marco-MiniLM-L-6-v2 int8 | 9 | 10 | 0.4 | 0.6 |
+
+**How many seats each judge gets.** Tuning questions whose right place was among the places shown to the model, of 14.
+
+| Words | Page search | Photo search | Picture | Text | Photo | Call | All |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 6 | 0 | 0 | 5 | 3 | 0 | 2 | 10 |
+| 5 | 0 | 1 | 5 | 3 | 2 | 2 | 12 |
+| 4 | 1 | 1 | 5 | 3 | 2 | 2 | 12 |
+| 3 | 2 | 1 | 5 | 3 | 2 | 2 | 12 |
+| 2 | 3 | 1 | 5 | 3 | 2 | 2 | 12 |
+| 2 | 2 | 1 | 5 | 3 | 2 | 2 | 12 |
 <!-- /tuning -->
+
+**What the tables decided.** MiniLM int8 reranks: it put the right place first more often than the ModernBERT
+reranker, in an eighth of the time. The seats tied, so the split chosen before tuning stayed. The first table is the
+warning I did not act on: the page search found chart pages far less often than plain text search. Giving it seats
+neither helped nor hurt on the tuning questions, so it stayed in. On the test it is the main reason the picture
+version misses pages that the caption version finds.
 
 ## Alternatives turned down
 

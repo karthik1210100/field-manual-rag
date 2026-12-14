@@ -29,8 +29,114 @@ recordings exist. Whisper then had to understand them.
 
 ## Results
 
+Gate S1 was checked by giving the model the text of the right page and the pages on either side, three times for
+each picture question ([`evals/text-only.ts`](evals/text-only.ts)). The answers it gave are in
+[`evals/results/text-only.jsonl`](evals/results/text-only.jsonl).
+
 <!-- results -->
+| Ship gate | Pass mark | Result |  |
+| --- | ---: | ---: | ---: |
+| S1. The test is fair | 40 questions, 15 that text cannot answer | 40 questions, 15 that text cannot answer | pass |
+| S2. Pictures beat captions | at least 5 more right, of 15 | 3 fewer right | **fail** |
+| S3. Every answer can be checked | all cite evidence that was shown, with a crop | 40 of 40 | pass |
+| S4. Fast enough | 95% in under 6 seconds | 14.7 seconds | **fail** |
+| S5. Safe to act on | at most 4 wrong, of 40 | 1 wrong | pass |
+
+**Answers.** "Pictures" is this project. "Captions" is the same code with every picture turned into words.
+
+| Where the answer is | Questions | Pictures: right | Pictures: wrong | Pictures: cannot tell | Captions: right | Captions: wrong | Captions: cannot tell |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Only in a picture | 15 | 9 | 1 | 5 | 12 | 1 | 2 |
+| In the text of a manual | 9 | 8 | 0 | 1 | 8 | 0 | 1 |
+| In a photo | 5 | 4 | 0 | 1 | 4 | 0 | 1 |
+| In a call | 6 | 5 | 0 | 1 | 5 | 0 | 1 |
+| Nowhere, so it must refuse | 5 | 5 | 0 | 0 | 5 | 0 | 0 |
+| All | 40 | 31 | 1 | 8 | 34 | 1 | 5 |
+
+On the picture questions, 0 were right with pictures alone and 3 with captions alone. If the two versions were
+equally good, a split at least that uneven would come up by luck 25% of the time (sign test).
+
+Finding and reading apart: the right page reached the model for 9 of 15 picture questions with pictures, and 15 with captions. On the 9 where both versions saw it, pictures got 8 right and captions 8.
+
+A second run, with nothing changed, gave a different outcome for 0 of 40 questions with pictures and 0 with captions. The gates use the first run.
+
+**Finding the page.** How often a right page, photo or call was near the top.
+
+| Where the answer is, version | Questions | Own search, top 5 | Own search, top 20 | Merged, top 5 | Merged, top 20 | Shown to the model |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Only in a picture, pictures | 15 | 7 | 10 | 9 | 12 | 9 |
+| Only in a picture, captions | 15 | 15 | 15 | 13 | 15 | 15 |
+| In the text of a manual, pictures | 9 | 9 | 9 | 7 | 9 | 9 |
+| In the text of a manual, captions | 9 | 9 | 9 | 5 | 9 | 9 |
+| In a photo, pictures | 5 | 5 | 5 | 1 | 5 | 4 |
+| In a photo, captions | 5 | 5 | 5 | 0 | 5 | 5 |
+| In a call, pictures | 6 | 6 | 6 | 3 | 6 | 6 |
+| In a call, captions | 6 | 6 | 6 | 2 | 6 | 6 |
+
+**Time.** By the wall clock, one question at a time, including the start-up of the Claude CLI.
+
+| Seconds | pictures: middle | pictures: 95% | captions: middle | captions: 95% |
+| --- | ---: | ---: | ---: | ---: |
+| The searches, side by side | 0.8 | 1.1 | 0.1 | 0.1 |
+| Rerank | 0.9 | 1.1 | 1.0 | 1.0 |
+| Cut out the figures | 0.2 | 0.2 | 0.1 | 0.1 |
+| Write the answer | 3.8 | 12.5 | 3.8 | 7.4 |
+| of which the model itself | 3.0 | 10.6 | 2.8 | 6.8 |
+| Whole question | 5.8 | 14.7 | 4.8 | 8.3 |
+
+These 80 answers cost $0.15, and the second run $0.12. Writing the 1,073 captions cost $1.56.
 <!-- /results -->
+
+## Read these numbers with care
+
+- **I wrote every question**, 40 for the test, 15 for tuning and 2 spares, after reading the pages. So the charts in the test
+  are ones I could read with confidence, which makes them cleaner than the average chart in these manuals. I also
+  used the words printed on each figure, which helps every search find the page. And I chose picture questions
+  whose answer is not in the text of the page: the case where pictures should win. The test asks whether keeping
+  pictures helps when the answer is only in a picture. It does not say how often that happens.
+- **15 picture questions are few.** The sign test line above gives the chance that the gap is luck. A gap of one or
+  two questions means nothing.
+- **The tolerances are mine.** A reading off a chart is right if it is within a quarter of the gap between two
+  printed numbers on the axis, or tighter. Every tolerance is in [`evals/questions.json`](evals/questions.json).
+- **The caption-only version was evaluated again after a fix.** After its first evaluation I found a bug that let
+  one long photo caption take several of its six places. I fixed it and ran that version again. The picture version
+  did not change.
+- **The gates use one run of each version.** The model does not give the same answer every time, so a question
+  near the edge of its tolerance can flip. The second run above shows how often that happened.
+- **The calls are synthetic** and cleaner than real calls.
+- **The times come from a shared laptop**, with other jobs running at the same time, and questions encoded on the
+  processor.
+
+## What still goes wrong
+
+- **Finding the page.** When the picture version misses a picture question, it is nearly always because the right
+  page never reached the model. The page search that looks at pixels ranks chart pages poorly for these questions,
+  and the words around a chart often do not say what it shows. The model then says it cannot tell. That is safe,
+  but it is not useful.
+- **Reading to the last grid line.** Its wrong answer on the picture questions was a fan pressure read a little
+  low, just outside the tolerance.
+- **Speed.** Most of each answer's time is the model writing, including the thinking that Haiku still does with
+  thinking switched off. A few questions took far longer than the rest, which is why the speed gate fails.
+- **Two right answers in one library.** One tuning question asked for the normal supply pressure of a pneumatic
+  system. Two manuals give different figures, the model quoted the other one, and the grader marked it wrong. I did
+  not check every test question for the same problem.
+
+## What I learned
+
+- **A caption index done well is a strong baseline.** Asked for every curve as (x, y) readings, Haiku wrote captions
+  detailed enough that the caption version answered most chart questions. The trap in the brief bites when captions
+  are lazy. Here they were not.
+- **Finding the page mattered more than reading it.** The captions won because they turned each figure into words
+  that search could match. On the pages both versions saw, they read about equally well (the "finding and reading
+  apart" line above). The next version should search the captions and read the pixels.
+- **A visual page encoder is not a free win.** On the tuning questions ColModernVBERT ranked chart pages well below
+  plain BGE on the words of the same page.
+- **Text extraction matters before any model does.** pdf.js read the scanned Air Force course with most spaces
+  missing. poppler read the same pages cleanly.
+- **"Thinking off" is not "no thinking".** With `MAX_THINKING_TOKENS=0`, a pilot answer of two sentences still used
+  several hundred output tokens. The model's own time is most of the wait (the time table above).
+- **WebGPU works from Bun.** The page encoder ran on the graphics card through onnxruntime and gave the same vectors
+  as the processor, about four times faster.
 
 ## Run it
 
@@ -44,12 +150,13 @@ bun run report     # fails if this README does not match the saved answers
 bun run demo       # builds the demo into dist/
 ```
 
-To build the library yourself you also need `pdftotext` from poppler, the Claude CLI, about 4 GB of disk and an hour or two:
+To build the library yourself you also need `pdftotext` from poppler, the Claude CLI, about 4 GB of disk and a few hours:
 
 ```bash
 bun scripts/download.ts                                   # manuals, photos, the page encoder
 bun scripts/ingest-pages.ts && bun scripts/ingest-calls.ts
-for kind in text call photo picture; do bun scripts/embed.ts $kind; done
+for kind in text call photo; do bun scripts/embed.ts $kind; done
+PAGE_ENCODER=webgpu bun scripts/embed.ts picture         # 30 minutes on a graphics card, 2 to 3 hours without; run it again to resume
 bun run ask "Why does unit 7 keep tripping on high pressure?"
 bun scripts/caption.ts && bun scripts/embed.ts caption    # the caption-only version; uses quota
 bun evals/run.ts pictures eval && bun evals/run.ts captions eval
