@@ -187,17 +187,30 @@ beside the recorded results. No gate verdict changed except S3.
 
 ## Run it
 
-Needs [Bun](https://bun.sh) 1.4. These need no model, no network and no downloads:
+### Review the saved answers
+
+Install dependencies with [Bun](https://bun.sh) 1.4 from the repository root. The first install
+may download packages. You do not need the manuals, page encoder or Claude CLI for this path.
 
 ```bash
 bun install
+```
+
+Once dependencies are installed, the following checks use the saved data offline. They score
+existing answers, so a passing replay does not show that a new model run will return the same
+answers. To inspect the text-only control, compare `evals/text-only.ts` with the recorded
+responses in `evals/results/text-only.jsonl`.
+
+```bash
 bun test           # parsing, figure finding, merging, citations, tolerances
 bun run evals      # scores the saved answers again, and fails if the code would now do something else
 bun run report     # fails if this README does not match the saved answers
 bun run demo       # builds the demo into dist/
 ```
 
-To build the library yourself you also need `pdftotext` from poppler, the Claude CLI, about 4 GB of disk and a few hours:
+### Rebuild the library and generate new answers
+
+This path downloads the corpus and can use model quota. To build the library yourself you also need `pdftotext` from poppler, the Claude CLI, about 4 GB of disk and a few hours:
 
 ```bash
 bun scripts/download.ts                                   # manuals, photos, the page encoder
